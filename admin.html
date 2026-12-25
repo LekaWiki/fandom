@@ -73,18 +73,6 @@
             <button type="button" id="loginBtn">Войти</button>
         </div>
 
-        <div id="smsStep" class="hidden">
-            <input id="smsCodeInput" type="text" placeholder="Код из SMS">
-            <button type="button" id="verifySmsBtn">Подтвердить вход</button>
-        </div>
-
-        <div id="enrollStep" class="hidden">
-            <input id="phoneInput" type="tel" placeholder="+79990000000">
-            <button type="button" id="sendEnrollBtn">Отправить SMS для привязки</button>
-            <input id="enrollCodeInput" type="text" placeholder="Код из SMS">
-            <button type="button" id="confirmEnrollBtn">Привязать номер</button>
-        </div>
-
         <div id="editorStep" class="hidden">
             <select id="categorySelect">
                 <option value="characters">Персонажи</option>
@@ -109,7 +97,6 @@
             <button type="button" id="logoutBtn" style="background:#526157;">Выйти</button>
         </div>
 
-        <div id="recaptcha-container"></div>
         <p id="statusMsg" class="status"></p>
     </div>
 
@@ -120,12 +107,7 @@
             onAuthStateChanged,
             signInWithEmailAndPassword,
             sendEmailVerification,
-            signOut,
-            RecaptchaVerifier,
-            PhoneAuthProvider,
-            PhoneMultiFactorGenerator,
-            multiFactor,
-            getMultiFactorResolver
+            signOut
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
             getFirestore,
@@ -146,22 +128,10 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const phoneProvider = new PhoneAuthProvider(auth);
-
-        let recaptcha = null;
-        let mfaResolver = null;
-        let verificationId = null;
-
-        const getRecaptcha = () => {
-            if (!recaptcha) {
-                recaptcha = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-            }
-            return recaptcha;
-        };
 
         const statusMsg = document.getElementById("statusMsg");
         const show = (id) => {
-            ["loginStep", "smsStep", "enrollStep", "editorStep"].forEach(s => {
+            ["loginStep", "editorStep"].forEach(s => {
                 document.getElementById(s).classList.toggle("hidden", s !== id);
             });
         };
@@ -172,10 +142,6 @@
                 sendEmailVerification(user);
                 statusMsg.textContent = "Подтверди почту по письму и перезагрузи страницу.";
                 return;
-            }
-            if (multiFactor(user).enrolledFactors.length === 0) {
-                statusMsg.textContent = "Привяжи номер телефона для 2FA.";
-                return show("enrollStep");
             }
             statusMsg.textContent = "";
             show("editorStep");
@@ -190,59 +156,7 @@
                     document.getElementById("passInput").value
                 );
             } catch (err) {
-                if (err.code === "auth/multi-factor-auth-required") {
-                    mfaResolver = getMultiFactorResolver(auth, err);
-                    verificationId = await phoneProvider.verifyPhoneNumber(
-                        { multiFactorHint: mfaResolver.hints[0], session: mfaResolver.session },
-                        getRecaptcha()
-                    );
-                    statusMsg.textContent = "Код отправлен по SMS.";
-                    show("smsStep");
-                } else {
-                    statusMsg.textContent = "Ошибка входа: " + err.message;
-                }
-            }
-        };
-
-        document.getElementById("verifySmsBtn").onclick = async () => {
-            try {
-                const cred = PhoneAuthProvider.credential(
-                    verificationId,
-                    document.getElementById("smsCodeInput").value.trim()
-                );
-                await mfaResolver.resolveSignIn(PhoneMultiFactorGenerator.assertion(cred));
-            } catch (err) {
-                statusMsg.textContent = "Неверный код: " + err.message;
-            }
-        };
-
-        document.getElementById("sendEnrollBtn").onclick = async () => {
-            try {
-                const session = await multiFactor(auth.currentUser).getSession();
-                verificationId = await phoneProvider.verifyPhoneNumber(
-                    { phoneNumber: document.getElementById("phoneInput").value.trim(), session },
-                    getRecaptcha()
-                );
-                statusMsg.textContent = "SMS для привязки отправлено.";
-            } catch (err) {
-                statusMsg.textContent = "Ошибка SMS: " + err.message;
-            }
-        };
-
-        document.getElementById("confirmEnrollBtn").onclick = async () => {
-            try {
-                const cred = PhoneAuthProvider.credential(
-                    verificationId,
-                    document.getElementById("enrollCodeInput").value.trim()
-                );
-                await multiFactor(auth.currentUser).enroll(
-                    PhoneMultiFactorGenerator.assertion(cred),
-                    "Мой телефон"
-                );
-                show("editorStep");
-                statusMsg.textContent = "2FA подключена.";
-            } catch (err) {
-                statusMsg.textContent = "Ошибка привязки: " + err.message;
+                statusMsg.textContent = "Ошибка входа: " + err.message;
             }
         };
 
