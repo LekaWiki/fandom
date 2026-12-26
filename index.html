@@ -12,22 +12,11 @@
             --green-light: #2ca04c;
             --green-soft: #e8f5ec;
 
-            /* 1. mickeymouseavi — Красный (по фону аватарки) */
             --c1-bg: #DA3635; --c1-text: #ffffff; --c1-border: #000000;
-
-            /* 2. KITTY-роблокс — Ярко-зеленый (по фону аватарки) */
             --c2-bg: #FFB037; --c2-text: #AA00FC; --c2-border: #00FF01;
-
-            /* 3. ПВА (@ПКМ-ВЛ-666) — Темно-синий (по фону аватарки) */
             --c3-bg: #2D3F6D; --c3-text: #FD1111; --c3-border: #121A2D;
-
-            /* 4. ЛЕИН (@v4l8-4) — Черно-белый монохром (по цветку) */
             --c4-bg: #E3E3E3; --c4-text: #191919; --c4-border: #A9A9A9;
-
-            /* 5. Марсик — Теплый кофейно-бежевый (по окрасу кота) */
             --c5-bg: #D2DADC; --c5-text: #463737; --c5-border: #778169;
-
-            /* 6. Apolinariya Vdovina — Серо-голубой сланец (по фону буквы А) */
             --c6-bg: #465A65; --c6-text: #ffffff; --c6-border: #2B3F4A;
 
             --bg-page: #EFEFEF;
@@ -80,7 +69,6 @@
             display: none !important;
         }
 
-        /* --- Верхняя навигация --- */
         .navbar {
             background-color: var(--bg-surface);
             border-bottom: 1px solid var(--border-color);
@@ -188,7 +176,6 @@
             transform: scale(1.05);
         }
 
-        /* --- Шапка с динамическим небом --- */
         .hero {
             position: relative;
             overflow: hidden;
@@ -265,7 +252,6 @@
                     brightness(0.88);
         }
 
-        /* --- Основной контейнер --- */
         .container {
             max-width: 1040px;
             margin: 0 auto;
@@ -291,7 +277,6 @@
             color: var(--text-dark);
         }
 
-        /* --- Сетка ников каналов --- */
         .channels-pills {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -325,7 +310,6 @@
             box-shadow: var(--shadow-md);
         }
 
-        /* --- Разделы --- */
         .sections-header {
             text-align: center;
             font-size: clamp(1.6rem, 4vw, 2rem);
@@ -491,7 +475,6 @@
             margin-bottom: 14px;
         }
 
-        /* --- Оформление элементов внутри постов из admin-v4.html --- */
         .post-stage {
             position: relative;
             min-height: 240px;
@@ -662,11 +645,11 @@
             </div>
 
             <div id="navLinks" class="nav-links">
-                <a href="index.html#projects" class="nav-link">Другие проекты</a>
-                <a href="index.html#tips" class="nav-link">Рекомендации и советы</a>
-                <a href="index.html#socials" class="nav-link">Другие соц. сети</a>
-                <a href="index.html#ads" class="nav-link">Реклама</a>
-                <a href="index.html#files" class="nav-link">Файлы</a>
+                <a href="?channel=projects" class="nav-link">Другие проекты</a>
+                <a href="?channel=tips" class="nav-link">Рекомендации и советы</a>
+                <a href="?channel=socials" class="nav-link">Другие соц. сети</a>
+                <a href="?channel=ads" class="nav-link">Реклама</a>
+                <a href="?channel=files" class="nav-link">Файлы</a>
             </div>
         </div>
     </nav>
@@ -682,14 +665,12 @@
     </header>
 
     <main class="container">
-        <!-- Главный экран -->
         <div id="homeView">
             <section class="welcome-section">
                 <h1 class="welcome-title">Добро пожаловать на сайт Лёка!</h1>
                 <p class="welcome-subtitle">Здесь хранится вся информация про фандом перечисленных ютуб-каналов:</p>
             </section>
 
-            <!-- Верхние кнопки оставлены прямыми ссылками на YouTube -->
             <section class="channels-pills" aria-label="Список каналов">
                 <a href="https://youtube.com/@mickeymouseavi?si=AuCt1aHM4LycXfw4" target="_blank" rel="noopener noreferrer" class="channel-pill">@mickeymouseavi</a>
                 <a href="https://youtube.com/@kitty-56789?si=EgyV4DjczndqktpV" target="_blank" rel="noopener noreferrer" class="channel-pill">@kitty-56789</a>
@@ -701,7 +682,6 @@
 
             <h2 class="sections-header">Разделы:</h2>
 
-            <!-- Карточки разделов открывают отдельную страницу постов каждого канала -->
             <div class="cards-grid">
                 <a id="mickey" href="?channel=mickeymouseavi" class="channel-card">
                     <div class="avatar-circle">
@@ -766,7 +746,6 @@
             <div id="wikiPostsGrid" class="cards-grid"></div>
         </div>
 
-        <!-- Отдельная страница выбранного канала -->
         <section id="channelView" class="hidden">
             <div class="back-row">
                 <a href="index.html" class="nav-link" style="border:1px solid var(--border-color); background:var(--bg-card);">← На главную</a>
@@ -785,7 +764,6 @@
             </div>
         </section>
 
-        <!-- Модальное окно просмотра статьи -->
         <div id="postModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:200; padding:20px; overflow-y:auto;">
             <div style="max-width:780px; margin:30px auto; background:var(--bg-card); color:var(--text-dark); border:1px solid var(--border-color); border-radius:20px; padding:24px;">
                 <button type="button" id="closeModalBtn" style="float:right; background:var(--green-soft); color:var(--green-dark); border:1px solid var(--border-color); border-radius:8px; padding:6px 12px; cursor:pointer;">Закрыть</button>
@@ -886,9 +864,8 @@
     <script type="module">
         import { CHANNELS } from "./sections-data.js";
         import { renderExtraSectionCards, attachChannelInfoButton } from "./channel-info-addon.js";
-        import { initializeApp } from "https://gstatic.com";
-        import { getFirestore, collection, getDocs } from "https://gstatic.com";
-
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const app = initializeApp({
             apiKey: "AIzaSyC6jPpX97XzZanf1WtWgk2GDPaVjBy0nVk",
@@ -1054,9 +1031,12 @@
             renderChannelPosts();
         });
 
+        renderExtraSectionCards(document.querySelector(".cards-grid"));
+
         if (activeChannel) {
             homeView.classList.add("hidden");
             channelView.classList.remove("hidden");
+            attachChannelInfoButton(activeChannel, openPost);
         }
 
         const snap = await getDocs(collection(db, "posts"));
@@ -1071,13 +1051,6 @@
         if (initialPostId) {
             const target = allPosts.find((p) => p.id === initialPostId);
             if (target) openPost(target);
-        }
-        renderExtraSectionCards(document.querySelector(".cards-grid"));
-
-        if (activeChannel) {
-            homeView.classList.add("hidden");
-            channelView.classList.remove("hidden");
-            attachChannelInfoButton(activeChannel, openPost);
         }
     </script>
 </body>
