@@ -886,14 +886,9 @@
     <script type="module">
         import { CHANNELS } from "./sections-data.js";
         import { renderExtraSectionCards, attachChannelInfoButton } from "./channel-info-addon.js";
+        import { initializeApp } from "https://gstatic.com";
+        import { getFirestore, collection, getDocs } from "https://gstatic.com";
 
-        renderExtraSectionCards(document.querySelector(".cards-grid"));
-        if (activeChannel) {
-        attachChannelInfoButton(activeChannel, openPost);
-}
-
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const app = initializeApp({
             apiKey: "AIzaSyC6jPpX97XzZanf1WtWgk2GDPaVjBy0nVk",
@@ -904,15 +899,6 @@
             appId: "1:434624647753:web:3846d510332471580a2598"
         });
         const db = getFirestore(app);
-
-        const CHANNELS = {
-            mickeymouseavi: { title: "mickeymouseavi", tag: "mickey", bg: "var(--green-soft)", color: "var(--green-dark)" },
-            kitty:          { title: "KITTY-роблокс",  tag: "kitty",  bg: "var(--c2-bg)",      color: "var(--c2-text)" },
-            pva:            { title: "ПВА",            tag: "pva",    bg: "var(--c3-bg)",      color: "var(--c3-text)" },
-            lein:           { title: "ЛЕИН",           tag: "lein",   bg: "var(--c4-bg)",      color: "var(--c4-text)" },
-            marsik:         { title: "Марсик",         tag: "marsik", bg: "var(--c5-bg)",      color: "var(--c5-text)" },
-            apolinariya:    { title: "Apolinariya Vdovina", tag: "apolina", bg: "var(--c6-bg)", color: "var(--c6-text)" }
-        };
 
         const POSTS_PER_PAGE = 6;
         const params = new URLSearchParams(window.location.search);
@@ -1085,6 +1071,13 @@
         if (initialPostId) {
             const target = allPosts.find((p) => p.id === initialPostId);
             if (target) openPost(target);
+        }
+        renderExtraSectionCards(document.querySelector(".cards-grid"));
+
+        if (activeChannel) {
+            homeView.classList.add("hidden");
+            channelView.classList.remove("hidden");
+            attachChannelInfoButton(activeChannel, openPost);
         }
     </script>
 </body>
