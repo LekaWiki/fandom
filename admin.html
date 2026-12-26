@@ -309,6 +309,16 @@
       <h2 id="formHeading">Новый пост</h2>
       <form id="postForm">
         <input id="editingId" type="hidden">
+        <label for="channelSelect">Канал (страница раздела)</label>
+        <select id="channelSelect">
+          <option value="mickeymouseavi">Канал mickeymouseavi</option>
+          <option value="kitty">Канал KITTY-роблокс</option>
+          <option value="pva">Канал ПВА</option>
+          <option value="lein">Канал ЛЕИН</option>
+          <option value="marsik">Канал Марсик</option>
+          <option value="apolinariya">Канал Apolinariya Vdovina</option>
+        </select>
+
         <label for="categorySelect">Раздел</label>
         <select id="categorySelect">
           <option value="Персонажи">Персонажи</option>
@@ -934,6 +944,7 @@
       const editingId = document.getElementById("editingId").value;
       const drawingOverlay = hasDrawing ? drawCanvas.toDataURL("image/png") : "";
       const payload = {
+        channel: document.getElementById("channelSelect").value,
         category: document.getElementById("categorySelect").value,
         title: document.getElementById("titleInput").value.trim(),
         imageUrl: document.getElementById("imageUrlInput").value.trim(),
@@ -986,7 +997,7 @@
           title.textContent = data.title || "(без названия)";
           const meta = document.createElement("div");
           meta.className = "post-meta";
-          meta.textContent = (data.category || "Без раздела") + " • ID: " + docSnap.id;
+          meta.textContent = (data.channel || "mickeymouseavi") + " • " + (data.category || "Без раздела") + " • ID: " + docSnap.id;
           info.append(title, meta);
 
           const btns = document.createElement("div");
@@ -1000,6 +1011,7 @@
           editBtn.addEventListener("click", () => {
             document.getElementById("editingId").value = docSnap.id;
             document.getElementById("formHeading").textContent = "Редактирование поста";
+            document.getElementById("channelSelect").value = data.channel || "mickeymouseavi";
             document.getElementById("categorySelect").value = data.category || "Персонажи";
             document.getElementById("titleInput").value = data.title || "";
             document.getElementById("imageUrlInput").value = data.imageUrl || "";
