@@ -1,0 +1,54 @@
+.channel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.channel-title-row .sections-header {
+  margin-bottom: 0;
+}
+
+.info-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--green-main);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 18px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.info-circle-btn:hover {
+  transform: scale(1.08);
+}
+
+.post-stage {
+  position: relative;
+  min-height: 240px;
+  border-radius: 14px;
+  padding: 18px;
+  overflow-x: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.post-stage-drawing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+}
