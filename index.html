@@ -75,6 +75,10 @@
             color: inherit;
         }
 
+        .hidden {
+            display: none !important;
+        }
+
         /* --- Верхняя навигация --- */
         .navbar {
             background-color: var(--bg-surface);
@@ -160,7 +164,6 @@
             cursor: pointer;
         }
 
-        /* Стили для кнопки переключения темы */
         .theme-toggle {
             background: var(--green-soft);
             border: 1px solid var(--border-color);
@@ -197,7 +200,6 @@
             border-bottom: 1px solid var(--border-color);
         }
 
-        /* Слои неба */
         .sky-layer {
             position: absolute;
             inset: 0;
@@ -211,13 +213,12 @@
         .sky-evening { background: linear-gradient(180deg, #2b1055 0%, #d53369 55%, #f3904f 100%); }
         .sky-night   { background: linear-gradient(180deg, #06113c 0%, #1d3e8a 65%, #3a66c9 100%); }
 
-        /* Анимация мерцающих звезд ночью */
         .sky-stars {
             position: absolute;
             inset: 0;
             z-index: 2;
             display: none;
-            background-image: 
+            background-image:
                 radial-gradient(2px 2px at 15% 25%, #ffffff, transparent),
                 radial-gradient(2px 2px at 35% 15%, #ffffff, transparent),
                 radial-gradient(1.5px 1.5px at 55% 30%, #ffffff, transparent),
@@ -232,7 +233,6 @@
             100% { opacity: 0.95; }
         }
 
-        /* Твои холмы и елки */
         .hero-hills {
             position: absolute;
             inset: 0;
@@ -244,7 +244,6 @@
             transition: filter 1.5s ease;
         }
 
-        /* Логотип ЛЁКА */
         .main-logo-img {
             position: relative;
             z-index: 4;
@@ -255,7 +254,6 @@
             transition: filter 1.5s ease;
         }
 
-        /* Лунное свечение по краям логотипа и холмов (вечером и ночью) */
         .hero.is-glow .main-logo-img {
             filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9))
                     drop-shadow(0 0 10px rgba(173, 216, 255, 0.75));
@@ -273,7 +271,6 @@
             padding: 36px 20px 60px;
         }
 
-        /* --- Приветственный блок --- */
         .welcome-section {
             text-align: center;
             max-width: 720px;
@@ -342,6 +339,12 @@
             gap: 20px;
         }
 
+        .channel-posts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
         .channel-card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -354,12 +357,18 @@
             flex-direction: column;
             align-items: center;
             scroll-margin-top: 80px;
+            cursor: pointer;
         }
 
         .channel-card:hover {
             transform: translateY(-4px);
             box-shadow: var(--shadow-md);
             border-color: var(--green-light);
+        }
+
+        .post-card-upper {
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
         }
 
         .avatar-circle {
@@ -407,7 +416,6 @@
             border-radius: 999px;
         }
 
-        /* --- Индивидуальные цвета верхних кнопок (.channel-pill) --- */
         .channels-pills .channel-pill:nth-child(1) { background-color: var(--c1-bg); color: var(--c1-text); border-color: var(--c1-border); }
         .channels-pills .channel-pill:nth-child(2) { background-color: var(--c2-bg); color: var(--c2-text); border-color: var(--c2-border); }
         .channels-pills .channel-pill:nth-child(3) { background-color: var(--c3-bg); color: var(--c3-text); border-color: var(--c3-border); }
@@ -421,7 +429,6 @@
             box-shadow: var(--shadow-md);
         }
 
-        /* --- Индивидуальные цвета плашек владельцев (.card-owner) --- */
         #mickey .card-owner      { background-color: var(--c1-bg); color: var(--c1-text); }
         #kitty .card-owner       { background-color: var(--c2-bg); color: var(--c2-text); }
         #pkm .card-owner         { background-color: var(--c3-bg); color: var(--c3-text); }
@@ -429,7 +436,150 @@
         #marsik .card-owner      { background-color: var(--c5-bg); color: var(--c5-text); }
         #apolinariya .card-owner { background-color: var(--c6-bg); color: var(--c6-text); }
 
-        /* --- Подвал --- */
+        .cat-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--green-dark);
+            font-size: 0.92rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .cat-btn.active {
+            background: var(--green-soft);
+        }
+
+        .pagination-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 32px;
+            font-weight: 800;
+            color: var(--green-dark);
+        }
+
+        .page-btn {
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--green-dark);
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .back-row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        /* --- Оформление элементов внутри постов из admin-v4.html --- */
+        .post-stage {
+            position: relative;
+            border-radius: 14px;
+            padding: 18px;
+            overflow-x: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+        }
+
+        .post-stage-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .post-stage-drawing {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .post-stage a.post-link {
+            font-weight: 700;
+            color: #155eef;
+            text-decoration: underline;
+        }
+
+        .post-stage a.ext-link {
+            font-style: italic;
+            color: #0f766e;
+            text-decoration: underline;
+        }
+
+        .post-stage u.post-main {
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            background: #fef9c3;
+            color: #1c2430;
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+        .post-stage table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        .post-stage td,
+        .post-stage th {
+            border: 1px solid #98a2b3;
+            padding: 6px 8px;
+        }
+
+        .smartart-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 10px;
+            background: #f2f4f7;
+        }
+
+        .smartart-step {
+            background: #1d7a4c;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .smartart-arrow {
+            font-weight: 700;
+            color: #475467;
+        }
+
+        .empty-note {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+        }
+
         .footer {
             text-align: center;
             padding: 24px 20px;
@@ -440,7 +590,6 @@
             transition: background-color 0.3s;
         }
 
-        /* --- Адаптация под мобильные устройства --- */
         @media (max-width: 768px) {
             .menu-toggle {
                 display: block;
@@ -482,18 +631,21 @@
                 grid-template-columns: 1fr;
                 gap: 16px;
             }
+            .channel-posts-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
             .channel-card {
-                padding: 22px 18px;
+                padding: 22px 16px;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- Навигационная панель -->
     <nav class="navbar">
         <div class="nav-container">
-            <a href="#" class="nav-brand">
+            <a href="index.html" class="nav-brand">
                 <img src="images/mini_logo.png" alt="Лого" class="mini-logo-img">
                 <span> </span>
             </a>
@@ -508,16 +660,15 @@
             </div>
 
             <div id="navLinks" class="nav-links">
-                <a href="#projects" class="nav-link">Другие проекты</a>
-                <a href="#tips" class="nav-link">Рекомендации и советы</a>
-                <a href="#socials" class="nav-link">Другие соц. сети</a>
-                <a href="#ads" class="nav-link">Реклама</a>
-                <a href="#files" class="nav-link">Файлы</a>
+                <a href="index.html#projects" class="nav-link">Другие проекты</a>
+                <a href="index.html#tips" class="nav-link">Рекомендации и советы</a>
+                <a href="index.html#socials" class="nav-link">Другие соц. сети</a>
+                <a href="index.html#ads" class="nav-link">Реклама</a>
+                <a href="index.html#files" class="nav-link">Файлы</a>
             </div>
         </div>
     </nav>
 
-    <!-- Шапка с динамическим небом -->
     <header id="heroSky" class="hero">
         <div class="sky-layer sky-morning"></div>
         <div class="sky-layer sky-day"></div>
@@ -528,112 +679,128 @@
         <img src="images/logo.png" alt="ЛЁКА — Фандом Вики" class="main-logo-img">
     </header>
 
-    <!-- Основной контент -->
     <main class="container">
-        <section class="welcome-section">
-            <h1 class="welcome-title">Добро пожаловать на сайт Лёка!</h1>
-            <p class="welcome-subtitle">Здесь хранится вся информация про фандом перечисленных ютуб-каналов:</p>
-        </section>
+        <!-- Главный экран -->
+        <div id="homeView">
+            <section class="welcome-section">
+                <h1 class="welcome-title">Добро пожаловать на сайт Лёка!</h1>
+                <p class="welcome-subtitle">Здесь хранится вся информация про фандом перечисленных ютуб-каналов:</p>
+            </section>
 
-        <!-- Кнопки-ссылки на карточки -->
-        <section class="channels-pills" aria-label="Список каналов">
-            <a href="https://youtube.com/@mickeymouseavi?si=AuCt1aHM4LycXfw4" target="_blank" rel="noopener noreferrer" class="channel-pill">@mickeymouseavi</a>
-            <a href="https://youtube.com/@kitty-56789?si=EgyV4DjczndqktpV" target="_blank" rel="noopener noreferrer" class="channel-pill">@kitty-56789</a>
-            <a href="https://youtube.com/channel/UCVKeXnFwgcly-1PKoo4xtBQ?si=HCeCDketR4w9UwLn" target="_blank" rel="noopener noreferrer" class="channel-pill">@ПКМ-ВЛ-666</a>
-            <a href="https://youtube.com/@v4l8-4?si=AJ1cBlJvJEa4bTQ9" target="_blank" rel="noopener noreferrer" class="channel-pill">@v4l8-4</a>
-            <a href="https://youtube.com/channel/UCkcukHT6_RjNOWcRAj4yTig?si=yg2J7zVSagc7BXrg" target="_blank" rel="noopener noreferrer" class="channel-pill">@Марсик144</a>
-            <a href="https://youtube.com/@apolinariyavdovina?si=mwr-g6TMPHIrDjnk" target="_blank" rel="noopener noreferrer" class="channel-pill">@ApolinariyaVdovina</a>
-        </section>
+            <!-- Верхние кнопки оставлены прямыми ссылками на YouTube -->
+            <section class="channels-pills" aria-label="Список каналов">
+                <a href="https://youtube.com/@mickeymouseavi?si=AuCt1aHM4LycXfw4" target="_blank" rel="noopener noreferrer" class="channel-pill">@mickeymouseavi</a>
+                <a href="https://youtube.com/@kitty-56789?si=EgyV4DjczndqktpV" target="_blank" rel="noopener noreferrer" class="channel-pill">@kitty-56789</a>
+                <a href="https://youtube.com/channel/UCVKeXnFwgcly-1PKoo4xtBQ?si=HCeCDketR4w9UwLn" target="_blank" rel="noopener noreferrer" class="channel-pill">@ПКМ-ВЛ-666</a>
+                <a href="https://youtube.com/@v4l8-4?si=AJ1cBlJvJEa4bTQ9" target="_blank" rel="noopener noreferrer" class="channel-pill">@v4l8-4</a>
+                <a href="https://youtube.com/channel/UCkcukHT6_RjNOWcRAj4yTig?si=yg2J7zVSagc7BXrg" target="_blank" rel="noopener noreferrer" class="channel-pill">@Марсик144</a>
+                <a href="https://youtube.com/@apolinariyavdovina?si=mwr-g6TMPHIrDjnk" target="_blank" rel="noopener noreferrer" class="channel-pill">@ApolinariyaVdovina</a>
+            </section>
 
-        <!-- Разделы / Карточки каналов -->
-        <h2 class="sections-header">Разделы:</h2>
+            <h2 class="sections-header">Разделы:</h2>
 
-        <div class="cards-grid">
-            <!-- 1. mickeymouseavi -->
-            <article id="mickey" class="channel-card">
-                <div class="avatar-circle">
-                    <img src="images/mickey.png" alt="mickeymouseavi">
-                </div>
-                <h3 class="card-title">Канал mickeymouseavi</h3>
-                <p class="card-desc">Канал про Майнкрафт (BE 1.18.31.04). Снимает разные рубрики и имеет много друзей!</p>
-                <span class="card-owner">Владелец: mickeymouseavi (Микки)</span>
-            </article>
+            <!-- Карточки разделов открывают отдельную страницу постов каждого канала -->
+            <div class="cards-grid">
+                <a id="mickey" href="?channel=mickeymouseavi" class="channel-card">
+                    <div class="avatar-circle">
+                        <img src="images/mickey.png" alt="mickeymouseavi">
+                    </div>
+                    <h3 class="card-title">Канал mickeymouseavi</h3>
+                    <p class="card-desc">Канал про Майнкрафт (BE 1.18.31.04). Снимает разные рубрики и имеет много друзей!</p>
+                    <span class="card-owner">Владелец: mickeymouseavi (Микки)</span>
+                </a>
 
-            <!-- 2. KITTY-роблокс -->
-            <article id="kitty" class="channel-card">
-                <div class="avatar-circle">
-                    <img src="images/kitty.png" alt="KITTY-роблокс">
-                </div>
-                <h3 class="card-title">Канал KITTY-роблокс</h3>
-                <p class="card-desc">Канал про Роблокс. Снимает игры, а также там есть процесс создания игры KITTY'S Endless World.</p>
-                <span class="card-owner">Владелец: KITTY (Китти)</span>
-            </article>
+                <a id="kitty" href="?channel=kitty" class="channel-card">
+                    <div class="avatar-circle">
+                        <img src="images/kitty.png" alt="KITTY-роблокс">
+                    </div>
+                    <h3 class="card-title">Канал KITTY-роблокс</h3>
+                    <p class="card-desc">Канал про Роблокс. Снимает игры, а также там есть процесс создания игры KITTY'S Endless World.</p>
+                    <span class="card-owner">Владелец: KITTY (Китти)</span>
+                </a>
 
-            <!-- 3. ПВА -->
-            <article id="pkm" class="channel-card">
-                <div class="avatar-circle">
-                    <img src="images/pva.png" alt="ПВА">
-                </div>
-                <h3 class="card-title">Канал ПВА</h3>
-                <p class="card-desc">В этом канале выпускаются различные истории с использованием Gacha Jammerix. В нём больше всего персонажей.</p>
-                <span class="card-owner">Владелец: Boss</span>
-            </article>
+                <a id="pkm" href="?channel=pva" class="channel-card">
+                    <div class="avatar-circle">
+                        <img src="images/pva.png" alt="ПВА">
+                    </div>
+                    <h3 class="card-title">Канал ПВА</h3>
+                    <p class="card-desc">В этом канале выпускаются различные истории с использованием Gacha Jammerix. В нём больше всего персонажей.</p>
+                    <span class="card-owner">Владелец: Boss</span>
+                </a>
 
-            <!-- 4. ЛЕИН -->
-            <article id="v4l8" class="channel-card">
-                <div class="avatar-circle">
-                    <img src="images/lein.png" alt="ЛЕИН">
-                </div>
-                <h3 class="card-title">Канал ЛЕИН</h3>
-                <p class="card-desc">Этот канал рассказывает интересную законченную историю. В нём есть секреты от зрителей.</p>
-                <span class="card-owner">Владелец: mickeymouseavi, KITTY, Boss и Марсик</span>
-            </article>
+                <a id="v4l8" href="?channel=lein" class="channel-card">
+                    <div class="avatar-circle">
+                        <img src="images/lein.png" alt="ЛЕИН">
+                    </div>
+                    <h3 class="card-title">Канал ЛЕИН</h3>
+                    <p class="card-desc">Этот канал рассказывает интересную законченную историю. В нём есть секреты от зрителей.</p>
+                    <span class="card-owner">Владелец: mickeymouseavi, KITTY, Boss и Марсик</span>
+                </a>
 
-            <!-- 5. Марсик -->
-            <article id="marsik" class="channel-card">
-                <div class="avatar-circle">
-                    <img src="images/marsik.png" alt="Марсик">
-                </div>
-                <h3 class="card-title">Канал Марсик</h3>
-                <p class="card-desc">Этот агент отвечает на комментарии каналов: mickeymouseavi, KITTY-роблокс, ПВА и на своём. В дальнейшем его канал используется для музыки из видосов с канала ПВА.</p>
-                <span class="card-owner">Владелец: Марсик</span>
-            </article>
+                <a id="marsik" href="?channel=marsik" class="channel-card">
+                    <div class="avatar-circle">
+                        <img src="images/marsik.png" alt="Марсик">
+                    </div>
+                    <h3 class="card-title">Канал Марсик</h3>
+                    <p class="card-desc">Этот агент отвечает на комментарии каналов: mickeymouseavi, KITTY-роблокс, ПВА и на своём. В дальнейшем его канал используется для музыки из видосов с канала ПВА.</p>
+                    <span class="card-owner">Владелец: Марсик</span>
+                </a>
 
-            <!-- 6. Apolinariya Vdovina -->
-            <article id="apolinariya" class="channel-card">
-                <div class="avatar-circle">
-                    <img src="images/apolina.png" alt="Apolinariya Vdovina">
-                </div>
-                <h3 class="card-title">Канал Apolinariya Vdovina</h3>
-                <p class="card-desc">Данный канал используется для рекламы проектов.</p>
-                <span class="card-owner">Владелец: Лаванда</span>
-            </article>
+                <a id="apolinariya" href="?channel=apolinariya" class="channel-card">
+                    <div class="avatar-circle">
+                        <img src="images/apolina.png" alt="Apolinariya Vdovina">
+                    </div>
+                    <h3 class="card-title">Канал Apolinariya Vdovina</h3>
+                    <p class="card-desc">Данный канал используется для рекламы проектов.</p>
+                    <span class="card-owner">Владелец: Лаванда</span>
+                </a>
+            </div>
+
+            <h2 class="sections-header" style="margin-top: 48px;">Вики-статьи:</h2>
+            <div class="cat-tabs">
+                <button type="button" class="cat-btn active" data-home-cat="Персонажи">Персонажи</button>
+                <button type="button" class="cat-btn" data-home-cat="Факты">Факты</button>
+            </div>
+            <div id="wikiPostsGrid" class="cards-grid"></div>
         </div>
 
-        <h2 class="sections-header" style="margin-top: 48px;">Вики-статьи:</h2>
-        <div style="display:flex; justify-content:center; gap:10px; margin-bottom:24px;">
-            <button type="button" class="nav-link" data-cat="characters" style="border:1px solid var(--border-color); background:var(--green-soft); cursor:pointer;">Персонажи</button>
-            <button type="button" class="nav-link" data-cat="facts" style="border:1px solid var(--border-color); background:var(--bg-card); cursor:pointer;">Факты</button>
-        </div>
+        <!-- Отдельная страница выбранного канала -->
+        <section id="channelView" class="hidden">
+            <div class="back-row">
+                <a href="index.html" class="nav-link" style="border:1px solid var(--border-color); background:var(--bg-card);">← На главную</a>
+            </div>
+            <h1 id="channelHeading" class="sections-header" style="margin-bottom: 10px;">Посты про канал:</h1>
+            <h2 class="sections-header" style="font-size: 1.25rem; margin-bottom: 14px;">Вики-статьи:</h2>
+            <div class="cat-tabs">
+                <button type="button" class="cat-btn active" data-ch-cat="Персонажи">Персонажи</button>
+                <button type="button" class="cat-btn" data-ch-cat="Факты">Факты</button>
+            </div>
+            <div id="channelPostsGrid" class="channel-posts-grid"></div>
+            <div class="pagination-bar">
+                <button id="prevPageBtn" class="page-btn" type="button">←</button>
+                <span id="pageIndicator">Страница 1/1</span>
+                <button id="nextPageBtn" class="page-btn" type="button">→</button>
+            </div>
+        </section>
 
-        <div id="wikiPostsGrid" class="cards-grid"></div>
-
+        <!-- Модальное окно просмотра статьи -->
         <div id="postModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:200; padding:20px; overflow-y:auto;">
-            <div style="max-width:760px; margin:30px auto; background:var(--bg-card); color:var(--text-dark); border:1px solid var(--border-color); border-radius:20px; padding:24px;">
+            <div style="max-width:780px; margin:30px auto; background:var(--bg-card); color:var(--text-dark); border:1px solid var(--border-color); border-radius:20px; padding:24px;">
                 <button type="button" id="closeModalBtn" style="float:right; background:var(--green-soft); color:var(--green-dark); border:1px solid var(--border-color); border-radius:8px; padding:6px 12px; cursor:pointer;">Закрыть</button>
-                <h2 id="modalTitle" style="color:var(--green-dark); margin-bottom:16px;"></h2>
-                <div id="modalBody"></div>
+                <h2 id="modalTitle" style="color:var(--green-dark); margin-bottom:16px; padding-right:90px;"></h2>
+                <div id="modalStage" class="post-stage">
+                    <div id="modalBody" class="post-stage-content"></div>
+                    <img id="modalDrawing" class="post-stage-drawing hidden" alt="">
+                </div>
             </div>
         </div>
     </main>
 
-    <!-- Подвал -->
     <footer class="footer">
         <p>© 2026 Фандом-вики «ЛЁКА» • Сделано для сообщества</p>
     </footer>
 
     <script>
-        // 1. Мобильное меню
         const menuBtn = document.getElementById('menuBtn');
         const navLinks = document.getElementById('navLinks');
         if (menuBtn && navLinks) {
@@ -642,20 +809,18 @@
             });
         }
 
-        // 2. Часы и смена неба
         function updateClock() {
             const clockElement = document.getElementById('site-clock');
             const hero = document.getElementById('heroSky');
             if (!clockElement) return;
 
             const now = new Date();
-            const timeString = now.toLocaleTimeString('ru-RU', {
+            clockElement.textContent = now.toLocaleTimeString('ru-RU', {
                 timeZone: 'Asia/Yekaterinburg',
                 hour: '2-digit',
                 minute: '2-digit',
                 second: '2-digit'
             });
-            clockElement.textContent = timeString;
 
             const hour = parseInt(now.toLocaleTimeString('ru-RU', {
                 timeZone: 'Asia/Yekaterinburg',
@@ -664,7 +829,6 @@
             }), 10);
 
             if (!hero) return;
-
             hero.querySelectorAll('.sky-layer').forEach(el => el.style.opacity = '0');
             const stars = hero.querySelector('.sky-stars');
 
@@ -689,15 +853,13 @@
         updateClock();
         setInterval(updateClock, 1000);
 
-        // 3. Тёмный режим
         const themeBtn = document.getElementById('themeBtn');
         const themeIcon = document.getElementById('themeIcon');
         const htmlEl = document.documentElement;
         const moonImg = 'images/moon.png';
         const sunImg = 'images/sun.png';
 
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'dark') {
+        if (localStorage.getItem('theme') === 'dark') {
             htmlEl.setAttribute('data-theme', 'dark');
             themeIcon.src = sunImg;
         }
@@ -718,9 +880,10 @@
         }
     </script>
 
+    <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const app = initializeApp({
             apiKey: "AIzaSyC6jPpX97XzZanf1WtWgk2GDPaVjBy0nVk",
@@ -732,62 +895,187 @@
         });
         const db = getFirestore(app);
 
-        const grid = document.getElementById("wikiPostsGrid");
+        const CHANNELS = {
+            mickeymouseavi: { title: "mickeymouseavi", tag: "mickey", bg: "var(--green-soft)", color: "var(--green-dark)" },
+            kitty:          { title: "KITTY-роблокс",  tag: "kitty",  bg: "var(--c2-bg)",      color: "var(--c2-text)" },
+            pva:            { title: "ПВА",            tag: "pva",    bg: "var(--c3-bg)",      color: "var(--c3-text)" },
+            lein:           { title: "ЛЕИН",           tag: "lein",   bg: "var(--c4-bg)",      color: "var(--c4-text)" },
+            marsik:         { title: "Марсик",         tag: "marsik", bg: "var(--c5-bg)",      color: "var(--c5-text)" },
+            apolinariya:    { title: "Apolinariya Vdovina", tag: "apolina", bg: "var(--c6-bg)", color: "var(--c6-text)" }
+        };
+
+        const POSTS_PER_PAGE = 6;
+        const params = new URLSearchParams(window.location.search);
+        const activeChannel = CHANNELS[params.get("channel")] ? params.get("channel") : null;
+        const initialPostId = params.get("post");
+
+        let allPosts = [];
+        let homeCat = "Персонажи";
+        let channelCat = "Персонажи";
+        let currentPage = 1;
+
+        const homeView = document.getElementById("homeView");
+        const channelView = document.getElementById("channelView");
+        const homeGrid = document.getElementById("wikiPostsGrid");
+        const channelGrid = document.getElementById("channelPostsGrid");
         const modal = document.getElementById("postModal");
         const modalTitle = document.getElementById("modalTitle");
+        const modalStage = document.getElementById("modalStage");
         const modalBody = document.getElementById("modalBody");
-        document.getElementById("closeModalBtn").onclick = () => { modal.style.display = "none"; };
+        const modalDrawing = document.getElementById("modalDrawing");
 
-        async function loadCategory(cat) {
-            grid.innerHTML = "";
-            const snap = await getDocs(query(collection(db, "posts"), where("category", "==", cat)));
-            snap.forEach((doc) => {
-                const post = doc.data();
-                const card = document.createElement("article");
-                card.className = "channel-card";
-                card.style.cursor = "pointer";
-
-                if (post.coverUrl) {
-                    const circle = document.createElement("div");
-                    circle.className = "avatar-circle";
-                    const img = document.createElement("img");
-                    img.src = post.coverUrl;
-                    img.alt = post.title || "";
-                    circle.appendChild(img);
-                    card.appendChild(circle);
-                }
-
-                const title = document.createElement("h3");
-                title.className = "card-title";
-                title.textContent = post.title || "Без названия";
-                card.appendChild(title);
-
-                if (post.channel) {
-                    const badge = document.createElement("span");
-                    badge.className = "card-owner";
-                    badge.textContent = post.channel;
-                    card.appendChild(badge);
-                }
-
-                card.onclick = () => {
-                    modalTitle.textContent = post.title || "";
-                    modalBody.innerHTML = post.html || "";
-                    modal.style.display = "block";
-                };
-                grid.appendChild(card);
-            });
+        function normalizeCategory(cat) {
+            if (cat === "characters" || cat === "Персонажи") return "Персонажи";
+            if (cat === "facts" || cat === "Факты") return "Факты";
+            return cat || "Персонажи";
         }
 
-        document.querySelectorAll("[data-cat]").forEach((btn) => {
-            btn.onclick = () => {
-                document.querySelectorAll("[data-cat]").forEach((b) => {
-                    b.style.background = b === btn ? "var(--green-soft)" : "var(--bg-card)";
-                });
-                loadCategory(btn.dataset.cat);
-            };
+        function normalizeChannel(ch) {
+            return CHANNELS[ch] ? ch : "mickeymouseavi";
+        }
+
+        function openPost(post) {
+            modalTitle.textContent = post.title || "Без названия";
+            modalBody.innerHTML = post.content || post.html || "";
+            const bg = (post.postStyle && post.postStyle.backgroundColor) || "";
+            const br = (post.postStyle && post.postStyle.border) || "";
+            modalStage.style.backgroundColor = bg || "var(--bg-card)";
+            modalStage.style.border = br || "1px solid var(--border-color)";
+            if (post.drawingOverlay) {
+                modalDrawing.src = post.drawingOverlay;
+                modalDrawing.classList.remove("hidden");
+            } else {
+                modalDrawing.src = "";
+                modalDrawing.classList.add("hidden");
+            }
+            modal.style.display = "block";
+        }
+
+        document.getElementById("closeModalBtn").onclick = () => {
+            modal.style.display = "none";
+        };
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) modal.style.display = "none";
         });
 
-        loadCategory("characters");
+        function buildPostCard(post, compactMode) {
+            const chKey = normalizeChannel(post.channel);
+            const chMeta = CHANNELS[chKey];
+            const card = document.createElement("article");
+            card.className = "channel-card" + (compactMode ? " post-card-upper" : "");
+
+            const cover = post.imageUrl || post.coverUrl;
+            if (!compactMode && cover) {
+                const circle = document.createElement("div");
+                circle.className = "avatar-circle";
+                const img = document.createElement("img");
+                img.src = cover;
+                img.alt = post.title || "";
+                circle.appendChild(img);
+                card.appendChild(circle);
+            }
+
+            const title = document.createElement("h3");
+            title.className = "card-title";
+            title.textContent = post.title || "Без названия";
+            card.appendChild(title);
+
+            const badge = document.createElement("span");
+            badge.className = "card-owner";
+            badge.textContent = chMeta.tag;
+            badge.style.backgroundColor = chMeta.bg;
+            badge.style.color = chMeta.color;
+            card.appendChild(badge);
+
+            card.onclick = () => openPost(post);
+            return card;
+        }
+
+        function renderHomePosts() {
+            homeGrid.innerHTML = "";
+            const filtered = allPosts.filter((p) => normalizeCategory(p.category) === homeCat);
+            if (!filtered.length) {
+                const empty = document.createElement("p");
+                empty.className = "empty-note";
+                empty.textContent = "В этом разделе пока нет статей.";
+                homeGrid.appendChild(empty);
+                return;
+            }
+            filtered.forEach((post) => homeGrid.appendChild(buildPostCard(post, false)));
+        }
+
+        function renderChannelPosts() {
+            const chMeta = CHANNELS[activeChannel];
+            document.getElementById("channelHeading").textContent = "Посты про канал: " + chMeta.title;
+            const filtered = allPosts.filter(
+                (p) => normalizeChannel(p.channel) === activeChannel && normalizeCategory(p.category) === channelCat
+            );
+            const totalPages = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            channelGrid.innerHTML = "";
+            const slice = filtered.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
+            if (!slice.length) {
+                const empty = document.createElement("p");
+                empty.className = "empty-note";
+                empty.textContent = "Постов в этой категории пока нет.";
+                channelGrid.appendChild(empty);
+            } else {
+                slice.forEach((post) => channelGrid.appendChild(buildPostCard(post, true)));
+            }
+
+            document.getElementById("pageIndicator").textContent = "Страница " + currentPage + "/" + totalPages;
+            document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+            document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+        }
+
+        document.querySelectorAll("[data-home-cat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                homeCat = btn.dataset.homeCat;
+                document.querySelectorAll("[data-home-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+                renderHomePosts();
+            });
+        });
+
+        document.querySelectorAll("[data-ch-cat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                channelCat = btn.dataset.chCat;
+                currentPage = 1;
+                document.querySelectorAll("[data-ch-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+                renderChannelPosts();
+            });
+        });
+
+        document.getElementById("prevPageBtn").addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderChannelPosts();
+            }
+        });
+
+        document.getElementById("nextPageBtn").addEventListener("click", () => {
+            currentPage++;
+            renderChannelPosts();
+        });
+
+        if (activeChannel) {
+            homeView.classList.add("hidden");
+            channelView.classList.remove("hidden");
+        }
+
+        const snap = await getDocs(collection(db, "posts"));
+        allPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        if (activeChannel) {
+            renderChannelPosts();
+        } else {
+            renderHomePosts();
+        }
+
+        if (initialPostId) {
+            const target = allPosts.find((p) => p.id === initialPostId);
+            if (target) openPost(target);
+        }
     </script>
 </body>
 </html>
