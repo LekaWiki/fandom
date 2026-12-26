@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ЛЁКА — Фандом Вики</title>
     <link rel="stylesheet" href="channel-info-addon.css">
+    <link rel="stylesheet" href="channel-info-addon.css">
     <style>
         :root {
             --green-dark: #14632c;
@@ -1030,11 +1031,14 @@
             currentPage++;
             renderChannelPosts();
         });
-
         if (activeChannel) {
             homeView.classList.add("hidden");
             channelView.classList.remove("hidden");
-            attachChannelInfoButton(activeChannel, openPost);
+            if (isTopMenuSection(activeChannel)) {
+                renderTopMenuSection(activeChannel, openPost);
+            } else {
+                attachChannelInfoButton(activeChannel, openPost);
+            }
         }
 
         const snap = await getDocs(collection(db, "posts"));
