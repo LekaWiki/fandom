@@ -1,199 +1,476 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Редактор — ЛЁКА Вики</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            background: #EFEFEF;
-            color: #1c241f;
-            margin: 0;
-            padding: 24px 16px;
-        }
-        .box {
-            max-width: 820px;
-            margin: 0 auto;
-            background: #ffffff;
-            border: 1px solid #d6e4db;
-            border-radius: 16px;
-            padding: 24px;
-        }
-        h1 { color: #14632c; margin-top: 0; }
-        input, select, button {
-            font-size: 1rem;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid #d6e4db;
-            margin-bottom: 10px;
-        }
-        input, select { width: 100%; box-sizing: border-box; }
-        button {
-            background: #1b8038;
-            color: #ffffff;
-            border: none;
-            cursor: pointer;
-            font-weight: 700;
-        }
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 8px;
-        }
-        .toolbar button {
-            background: #e8f5ec;
-            color: #14632c;
-            border: 1px solid #d6e4db;
-            padding: 6px 10px;
-            margin-bottom: 0;
-        }
-        .doc-sheet {
-            min-height: 320px;
-            border: 1px solid #d6e4db;
-            border-radius: 12px;
-            padding: 20px;
-            background: #ffffff;
-            outline: none;
-            margin-bottom: 14px;
-        }
-        .doc-sheet img { max-width: 100%; border-radius: 10px; }
-        .hidden { display: none; }
-        .status { color: #14632c; font-weight: 600; margin-top: 8px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель вики</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #5c6777;
+      --accent: #1d7a4c;
+      --accent-hover: #16603b;
+      --danger: #b42318;
+      --border: #d8dee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    h2 { font-size: 17px; margin: 0 0 12px; }
+    p.note { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+    input[type="email"],
+    input[type="password"],
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .toolbar button {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .editor {
+      min-height: 180px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      outline: none;
+    }
+    .editor:focus { border-color: var(--accent); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: #edf1f5;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.danger {
+      background: #fef3f2;
+      color: var(--danger);
+      border: 1px solid #fecdca;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .status.ok { color: var(--accent); }
+    .status.err { color: var(--danger); }
+    .hidden { display: none; }
+    .post-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-item:last-child { border-bottom: none; }
+    .post-meta { font-size: 13px; color: var(--muted); }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
 </head>
 <body>
-    <div class="box">
-        <h1>Редактор ЛЁКА Вики</h1>
-
-        <div id="loginStep">
-            <input id="emailInput" type="email" placeholder="Почта администратора">
-            <input id="passInput" type="password" placeholder="Пароль">
-            <button type="button" id="loginBtn">Войти</button>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <h1>Админ-панель вики</h1>
+          <p class="note">Этап 1: вход в Firebase Auth. Этап 2: проверка картинки-сертификата.</p>
         </div>
-
-        <div id="editorStep" class="hidden">
-            <select id="categorySelect">
-                <option value="characters">Персонажи</option>
-                <option value="facts">Факты</option>
-            </select>
-            <input id="channelInput" type="text" placeholder="Канал (mickey, kitty, pkm, v4l8, marsik, apolinariya)">
-            <input id="titleInput" type="text" placeholder="Заголовок статьи">
-            <input id="coverInput" type="url" placeholder="Ссылка на обложку карточки">
-
-            <div class="toolbar">
-                <button type="button" data-cmd="bold"><b>Ж</b></button>
-                <button type="button" data-cmd="italic"><i>К</i></button>
-                <button type="button" data-cmd="underline"><u>Ч</u></button>
-                <button type="button" data-cmd="formatBlock" data-val="H2">Заголовок</button>
-                <button type="button" data-cmd="insertUnorderedList">Список</button>
-                <button type="button" id="insertImgBtn">Вставить картинку</button>
-            </div>
-
-            <div id="docEditor" class="doc-sheet" contenteditable="true"></div>
-
-            <button type="button" id="publishBtn">Опубликовать пост</button>
-            <button type="button" id="logoutBtn" style="background:#526157;">Выйти</button>
-        </div>
-
-        <p id="statusMsg" class="status"></p>
+        <button id="logoutBtn" class="secondary hidden" type="button">Выйти</button>
+      </div>
+      <div id="globalStatus" class="status"></div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import {
-            getAuth,
-            onAuthStateChanged,
-            signInWithEmailAndPassword,
-            sendEmailVerification,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-        import {
-            getFirestore,
-            collection,
-            addDoc,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    <section id="loginStep" class="card">
+      <h2>Шаг 1. Вход по почте и паролю</h2>
+      <form id="loginForm">
+        <label for="emailInput">Email</label>
+        <input id="emailInput" type="email" autocomplete="username" required>
+        <label for="passwordInput">Пароль</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" required>
+        <div class="actions">
+          <button class="primary" type="submit">Войти</button>
+        </div>
+      </form>
+      <div id="loginStatus" class="status"></div>
+    </section>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyC6jPpX97XzZanf1WtWgk2GDPaVjBy0nVk",
-            authDomain: "leka-wiki.firebaseapp.com",
-            projectId: "leka-wiki",
-            storageBucket: "leka-wiki.firebasestorage.app",
-            messagingSenderId: "434624647753",
-            appId: "1:434624647753:web:3846d510332471580a2598"
-        };
+    <section id="keyStep" class="card hidden">
+      <h2>Шаг 2. Подтверждение картинкой-ключом</h2>
+      <p class="note">Скачай оригинал сертификата с Google Диска (не скриншот) и выбери его здесь. Файл никуда не отправляется: браузер проверяет только SHA-256.</p>
+      <label for="keyFileInput">Файл сертификата</label>
+      <input id="keyFileInput" type="file" accept="image/*">
+      <div class="actions">
+        <button id="verifyKeyBtn" class="primary" type="button">Проверить картинку</button>
+      </div>
+      <div id="keyStatus" class="status"></div>
+    </section>
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
+    <section id="editorStep" class="card hidden">
+      <h2 id="formHeading">Новый пост</h2>
+      <form id="postForm">
+        <input id="editingId" type="hidden">
+        <label for="categorySelect">Раздел</label>
+        <select id="categorySelect">
+          <option value="Персонажи">Персонажи</option>
+          <option value="Факты">Факты</option>
+        </select>
 
-        const statusMsg = document.getElementById("statusMsg");
-        const show = (id) => {
-            ["loginStep", "editorStep"].forEach(s => {
-                document.getElementById(s).classList.toggle("hidden", s !== id);
-            });
-        };
+        <label for="titleInput">Заголовок</label>
+        <input id="titleInput" type="text" required placeholder="Название статьи">
 
-        onAuthStateChanged(auth, (user) => {
-            if (!user) return show("loginStep");
-            if (!user.emailVerified) {
-                sendEmailVerification(user);
-                statusMsg.textContent = "Подтверди почту по письму и перезагрузи страницу.";
-                return;
-            }
-            statusMsg.textContent = "";
-            show("editorStep");
-        });
+        <label for="imageUrlInput">Ссылка на обложку (необязательно)</label>
+        <input id="imageUrlInput" type="text" placeholder="https://...">
 
-        document.getElementById("loginBtn").onclick = async () => {
-            statusMsg.textContent = "Выполняется вход...";
+        <label>Текст статьи</label>
+        <div class="toolbar">
+          <button type="button" data-cmd="bold"><b>Ж</b></button>
+          <button type="button" data-cmd="italic"><i>К</i></button>
+          <button type="button" data-cmd="underline"><u>Ч</u></button>
+          <button type="button" data-cmd="insertUnorderedList">Список</button>
+          <button type="button" data-cmd="formatBlock" data-val="H3">Подзаголовок</button>
+          <button type="button" data-cmd="removeFormat">Сброс</button>
+        </div>
+        <div id="bodyEditor" class="editor" contenteditable="true"></div>
+
+        <div class="actions">
+          <button class="primary" type="submit">Сохранить пост</button>
+          <button id="resetFormBtn" class="secondary" type="button">Очистить</button>
+        </div>
+      </form>
+      <div id="saveStatus" class="status"></div>
+    </section>
+
+    <section id="postsStep" class="card hidden">
+      <h2>Сохранённые посты</h2>
+      <div id="postsList">Загрузка...</div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      getDocs,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "ВСТАВЬ_API_KEY",
+      authDomain: "ВСТАВЬ_AUTH_DOMAIN",
+      projectId: "ВСТАВЬ_PROJECT_ID",
+      storageBucket: "ВСТАВЬ_STORAGE_BUCKET",
+      messagingSenderId: "ВСТАВЬ_MESSAGING_SENDER_ID",
+      appId: "ВСТАВЬ_APP_ID"
+    };
+
+    const POSTS_COLLECTION = "posts";
+    const EXPECTED_DOUBLE_HASH = "4eeadfe2fe8eaf2d6edbf3ff42d419c8e5f1e368664802319d6e355548ce4f8f";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentKeySecret = null;
+
+    const loginStep = document.getElementById("loginStep");
+    const keyStep = document.getElementById("keyStep");
+    const editorStep = document.getElementById("editorStep");
+    const postsStep = document.getElementById("postsStep");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const globalStatus = document.getElementById("globalStatus");
+    const loginStatus = document.getElementById("loginStatus");
+    const keyStatus = document.getElementById("keyStatus");
+    const saveStatus = document.getElementById("saveStatus");
+    const postsList = document.getElementById("postsList");
+
+    function setStatus(el, text, isErr = false) {
+      el.textContent = text;
+      el.className = "status " + (text ? (isErr ? "err" : "ok") : "");
+    }
+
+    async function sha256Hex(buffer) {
+      const digest = await crypto.subtle.digest("SHA-256", buffer);
+      return Array.from(new Uint8Array(digest))
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function syncPanels(user) {
+      if (!user) {
+        currentKeySecret = null;
+        loginStep.classList.remove("hidden");
+        keyStep.classList.add("hidden");
+        editorStep.classList.add("hidden");
+        postsStep.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        setStatus(globalStatus, "");
+        return;
+      }
+      loginStep.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+      setStatus(globalStatus, "Аккаунт: " + user.email + " | UID: " + user.uid);
+      if (currentKeySecret) {
+        keyStep.classList.add("hidden");
+        editorStep.classList.remove("hidden");
+        postsStep.classList.remove("hidden");
+        loadPosts();
+      } else {
+        keyStep.classList.remove("hidden");
+        editorStep.classList.add("hidden");
+        postsStep.classList.add("hidden");
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => syncPanels(user));
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setStatus(loginStatus, "Вход...");
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("emailInput").value.trim(),
+          document.getElementById("passwordInput").value
+        );
+        setStatus(loginStatus, "");
+      } catch (err) {
+        setStatus(loginStatus, "Ошибка входа: " + err.message, true);
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      currentKeySecret = null;
+      await signOut(auth);
+    });
+
+    document.getElementById("verifyKeyBtn").addEventListener("click", async () => {
+      const file = document.getElementById("keyFileInput").files[0];
+      if (!file) {
+        setStatus(keyStatus, "Сначала выбери файл сертификата.", true);
+        return;
+      }
+      setStatus(keyStatus, "Проверяю хеш...");
+      try {
+        const fileHashHex = await sha256Hex(await file.arrayBuffer());
+        const doubleHash = await sha256Hex(new TextEncoder().encode(fileHashHex));
+        if (doubleHash === EXPECTED_DOUBLE_HASH) {
+          currentKeySecret = fileHashHex;
+          setStatus(keyStatus, "Сертификат принят.");
+          syncPanels(auth.currentUser);
+        } else {
+          currentKeySecret = null;
+          setStatus(keyStatus, "Хеш не совпал. Проверь, что скачан оригинал с Google Диска.", true);
+        }
+      } catch (err) {
+        currentKeySecret = null;
+        setStatus(keyStatus, "Не удалось прочитать файл: " + err.message, true);
+      }
+    });
+
+    document.querySelectorAll(".toolbar button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.execCommand(btn.dataset.cmd, false, btn.dataset.val || null);
+        document.getElementById("bodyEditor").focus();
+      });
+    });
+
+    function clearForm() {
+      document.getElementById("editingId").value = "";
+      document.getElementById("formHeading").textContent = "Новый пост";
+      document.getElementById("titleInput").value = "";
+      document.getElementById("imageUrlInput").value = "";
+      document.getElementById("bodyEditor").innerHTML = "";
+    }
+
+    document.getElementById("resetFormBtn").addEventListener("click", clearForm);
+
+    document.getElementById("postForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentKeySecret) {
+        setStatus(saveStatus, "Сначала подтверди вход картинкой-ключом.", true);
+        return;
+      }
+      const editingId = document.getElementById("editingId").value;
+      const payload = {
+        category: document.getElementById("categorySelect").value,
+        title: document.getElementById("titleInput").value.trim(),
+        imageUrl: document.getElementById("imageUrlInput").value.trim(),
+        content: document.getElementById("bodyEditor").innerHTML.trim(),
+        keyProof: currentKeySecret,
+        updatedAt: serverTimestamp()
+      };
+      setStatus(saveStatus, "Сохраняю...");
+      try {
+        if (editingId) {
+          await updateDoc(doc(db, POSTS_COLLECTION, editingId), payload);
+          setStatus(saveStatus, "Пост обновлён.");
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, POSTS_COLLECTION), payload);
+          setStatus(saveStatus, "Пост опубликован.");
+        }
+        clearForm();
+        await loadPosts();
+      } catch (err) {
+        setStatus(saveStatus, "Ошибка Firestore: " + err.message, true);
+      }
+    });
+
+    async function loadPosts() {
+      postsList.textContent = "Загрузка...";
+      try {
+        const snap = await getDocs(
+          query(collection(db, POSTS_COLLECTION), orderBy("updatedAt", "desc"))
+        );
+        if (snap.empty) {
+          postsList.textContent = "Постов пока нет.";
+          return;
+        }
+        postsList.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          const row = document.createElement("div");
+          row.className = "post-item";
+
+          const info = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = data.title || "(без названия)";
+          const meta = document.createElement("div");
+          meta.className = "post-meta";
+          meta.textContent = data.category || "Без раздела";
+          info.append(title, meta);
+
+          const btns = document.createElement("div");
+          btns.className = "actions";
+          btns.style.marginTop = "0";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "secondary";
+          editBtn.textContent = "Изменить";
+          editBtn.addEventListener("click", () => {
+            document.getElementById("editingId").value = docSnap.id;
+            document.getElementById("formHeading").textContent = "Редактирование поста";
+            document.getElementById("categorySelect").value = data.category || "Персонажи";
+            document.getElementById("titleInput").value = data.title || "";
+            document.getElementById("imageUrlInput").value = data.imageUrl || "";
+            document.getElementById("bodyEditor").innerHTML = data.content || "";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "Удалить";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("Удалить этот пост?")) return;
             try {
-                await signInWithEmailAndPassword(
-                    auth,
-                    document.getElementById("emailInput").value.trim(),
-                    document.getElementById("passInput").value
-                );
+              await deleteDoc(doc(db, POSTS_COLLECTION, docSnap.id));
+              await loadPosts();
             } catch (err) {
-                statusMsg.textContent = "Ошибка входа: " + err.message;
+              setStatus(saveStatus, "Ошибка удаления: " + err.message, true);
             }
-        };
+          });
 
-        document.querySelectorAll(".toolbar button[data-cmd]").forEach(btn => {
-            btn.onclick = () => {
-                document.execCommand(btn.dataset.cmd, false, btn.dataset.val || null);
-                document.getElementById("docEditor").focus();
-            };
+          btns.append(editBtn, delBtn);
+          row.append(info, btns);
+          postsList.append(row);
         });
-
-        document.getElementById("insertImgBtn").onclick = () => {
-            const url = prompt("Вставь прямую ссылку на картинку:");
-            if (url && /^https?:\/\//i.test(url)) {
-                document.execCommand("insertImage", false, url);
-            }
-        };
-
-        document.getElementById("publishBtn").onclick = async () => {
-            try {
-                await addDoc(collection(db, "posts"), {
-                    category: document.getElementById("categorySelect").value,
-                    channel: document.getElementById("channelInput").value.trim(),
-                    title: document.getElementById("titleInput").value.trim(),
-                    coverUrl: document.getElementById("coverInput").value.trim(),
-                    html: document.getElementById("docEditor").innerHTML,
-                    createdAt: serverTimestamp()
-                });
-                document.getElementById("titleInput").value = "";
-                document.getElementById("coverInput").value = "";
-                document.getElementById("docEditor").innerHTML = "";
-                statusMsg.textContent = "Пост опубликован в базу!";
-            } catch (err) {
-                statusMsg.textContent = "Ошибка сохранения: " + err.message;
-            }
-        };
-
-        document.getElementById("logoutBtn").onclick = () => signOut(auth);
-    </script>
+      } catch (err) {
+        postsList.textContent = "Не удалось загрузить список: " + err.message;
+      }
+    }
+  </script>
 </body>
 </html>
