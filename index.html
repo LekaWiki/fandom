@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ЛЁКА — Фандом Вики</title>
     <link rel="stylesheet" href="channel-info-addon.css">
-    <link rel="stylesheet" href="channel-info-addon.css">
+    <link rel="stylesheet" href="top-menu-pages.css">
     <style>
         :root {
             --green-dark: #14632c;
@@ -1044,12 +1044,6 @@
 
         const snap = await getDocs(collection(db, "posts"));
         allPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-
-        if (activeChannel) {
-            renderChannelPosts();
-        } else {
-            renderHomePosts();
-        }
         
         if (activeChannel && !isTopMenuSection(activeChannel)) {
             renderChannelPosts();
