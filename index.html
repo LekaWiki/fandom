@@ -493,6 +493,7 @@
         /* --- Оформление элементов внутри постов из admin-v4.html --- */
         .post-stage {
             position: relative;
+            min-height: 240px;
             border-radius: 14px;
             padding: 18px;
             overflow-x: auto;
@@ -500,19 +501,19 @@
             border: 1px solid var(--border-color);
         }
 
+        .post-stage-drawing {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+            z-index: 2;
+        }
+
         .post-stage-content {
             position: relative;
             z-index: 1;
-        }
-
-        .post-stage-drawing {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: fill;
-            pointer-events: none;
-            z-index: 2;
         }
 
         .post-stage a.post-link {
