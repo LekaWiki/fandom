@@ -863,6 +863,7 @@
 
     <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
     <script type="module">
+        import { isTopMenuSection, renderTopMenuSection } from "./top-menu-pages.js";
         import { CHANNELS } from "./sections-data.js";
         import { renderExtraSectionCards, attachChannelInfoButton } from "./channel-info-addon.js";
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -1047,6 +1048,12 @@
         if (activeChannel) {
             renderChannelPosts();
         } else {
+            renderHomePosts();
+        }
+        
+        if (activeChannel && !isTopMenuSection(activeChannel)) {
+            renderChannelPosts();
+        } else if (!activeChannel) {
             renderHomePosts();
         }
 
