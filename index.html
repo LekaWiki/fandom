@@ -868,6 +868,13 @@
         import { renderExtraSectionCards, attachChannelInfoButton } from "./channel-info-addon.js";
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { submitVisitorRequest, loadDynamicMenuItems } from "./requests-bridge.js";
+        
+        const dynamicItems = await loadDynamicMenuItems(db, activeChannel);
+        renderTopMenuSection(activeChannel, openPost, {
+            dynamicItems,
+            onSubmitRequest: (payload) => submitVisitorRequest(db, payload)
+        });
 
         const app = initializeApp({
             apiKey: "AIzaSyC6jPpX97XzZanf1WtWgk2GDPaVjBy0nVk",
