@@ -14,6 +14,8 @@ const STATIC_ITEMS = {
   files: []
 };
 
+const FILES_PER_PAGE = 6;
+
 export function isTopMenuSection(key) {
   return Object.prototype.hasOwnProperty.call(TOP_MENU_TITLES, key);
 }
@@ -65,11 +67,65 @@ function createIconNode(item) {
   return wrap;
 }
 
+function buildMenuCard(item, openPost) {
+  const card = document.createElement("article");
+  card.className = "channel-card tm-card";
+
+  const iconNode = createIconNode(item);
+  if (iconNode) {
+    card.appendChild(iconNode);
+  }
+
+  const title = document.createElement("h3");
+  title.className = "card-title tm-card-title";
+  title.textContent = item.title;
+  card.appendChild(title);
+
+  const descText = String(item.description || item.desc || "").trim();
+  if (descText) {
+    const desc = document.createElement("p");
+    desc.className = "card-desc tm-card-desc";
+    desc.textContent = descText;
+    card.appendChild(desc);
+  }
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tm-details-btn";
+  btn.textContent = "Узнать подробности";
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const extraLink = String(item.downloadUrl || item.url || item.fileUrl || "").trim();
+    const linkHtml = extraLink
+      ? `<p style="margin-top:12px;"><a class="ext-link" href="${extraLink.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">Открыть / скачать</a></p>`
+      : "";
+    const bodyHtml =
+      item.content ||
+      item.html ||
+      item.detailsHtml ||
+      (descText ? `<p>${descText}</p>` : "");
+
+    if (typeof openPost === "function") {
+      openPost({
+        title: item.title,
+        content: bodyHtml + linkHtml
+      });
+    }
+  });
+
+  card.appendChild(btn);
+  card.addEventListener("click", () => btn.click());
+  return card;
+}
+
 export function renderTopMenuSection(sectionKey, openPost, options = {}) {
   const heading = document.getElementById("channelHeading");
   const subheading = document.querySelector(".channel-subheading");
   const catTabs = document.querySelector("#channelView .cat-tabs");
   const paginationBar = document.querySelector("#channelView .pagination-bar");
+  const prevBtn = document.getElementById("prevPageBtn");
+  const nextBtn = document.getElementById("nextPageBtn");
+  const pageIndicator = document.getElementById("pageIndicator");
   const grid = document.getElementById("channelPostsGrid");
 
   if (heading) {
@@ -77,73 +133,57 @@ export function renderTopMenuSection(sectionKey, openPost, options = {}) {
   }
   if (subheading) subheading.classList.add("hidden");
   if (catTabs) catTabs.classList.add("hidden");
-  if (paginationBar) paginationBar.classList.add("hidden");
   if (!grid) return;
 
   const baseList = Array.isArray(STATIC_ITEMS[sectionKey]) ? STATIC_ITEMS[sectionKey] : [];
   const dynamicList = Array.isArray(options.dynamicItems) ? options.dynamicItems : [];
-
   const merged = [...baseList, ...dynamicList].filter(hasMeaningfulContent);
 
-  grid.innerHTML = "";
   grid.classList.add("tm-cards-grid");
 
-  if (!merged.length) {
-    const empty = document.createElement("p");
-    empty.className = "empty-note";
-    empty.textContent = "В этом разделе пока нет материалов.";
-    grid.appendChild(empty);
-    return;
+  const usePagination = sectionKey === "files";
+  let currentPage = 1;
+  const totalPages = Math.max(1, Math.ceil(merged.length / FILES_PER_PAGE));
+
+  function draw() {
+    grid.innerHTML = "";
+
+    if (!merged.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-note";
+      empty.textContent = "В этом разделе пока нет материалов.";
+      grid.appendChild(empty);
+    } else {
+      const visibleItems = usePagination
+        ? merged.slice((currentPage - 1) * FILES_PER_PAGE, currentPage * FILES_PER_PAGE)
+        : merged;
+      visibleItems.forEach((item) => grid.appendChild(buildMenuCard(item, openPost)));
+    }
+
+    if (paginationBar) {
+      paginationBar.classList.toggle("hidden", !usePagination);
+    }
+    if (usePagination && pageIndicator && prevBtn && nextBtn) {
+      pageIndicator.textContent = "Страница " + currentPage + "/" + totalPages;
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
+    }
   }
 
-  merged.forEach((item) => {
-    const card = document.createElement("article");
-    card.className = "channel-card tm-card";
-
-    const iconNode = createIconNode(item);
-    if (iconNode) {
-      card.appendChild(iconNode);
-    }
-
-    const title = document.createElement("h3");
-    title.className = "card-title tm-card-title";
-    title.textContent = item.title;
-    card.appendChild(title);
-
-    const descText = String(item.description || item.desc || "").trim();
-    if (descText) {
-      const desc = document.createElement("p");
-      desc.className = "card-desc tm-card-desc";
-      desc.textContent = descText;
-      card.appendChild(desc);
-    }
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "tm-details-btn";
-    btn.textContent = "Узнать подробности";
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const extraLink = String(item.downloadUrl || item.url || item.fileUrl || "").trim();
-      const linkHtml = extraLink
-        ? `<p style="margin-top:12px;"><a class="ext-link" href="${extraLink.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">Открыть / скачать</a></p>`
-        : "";
-      const bodyHtml =
-        item.content ||
-        item.html ||
-        item.detailsHtml ||
-        (descText ? `<p>${descText}</p>` : "");
-
-      if (typeof openPost === "function") {
-        openPost({
-          title: item.title,
-          content: bodyHtml + linkHtml
-        });
+  if (usePagination && prevBtn && nextBtn) {
+    prevBtn.onclick = () => {
+      if (currentPage > 1) {
+        currentPage--;
+        draw();
       }
-    });
+    };
+    nextBtn.onclick = () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        draw();
+      }
+    };
+  }
 
-    card.appendChild(btn);
-    card.addEventListener("click", () => btn.click());
-    grid.appendChild(card);
-  });
+  draw();
 }
