@@ -8,7 +8,7 @@ import {
   getDoc,
   getDocs,
   serverTimestamp
-} from "https://gstatic.com";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const MENU_COLLECTION = "menuItems";
 
@@ -19,6 +19,20 @@ const SECTION_LABELS = {
   socials: "Другие соц. сети",
   ads: "Реклама"
 };
+
+function formatAdminDateTime(value) {
+  if (!value) return "—";
+  const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("ru-RU", {
+    timeZone: "Asia/Yekaterinburg",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
 
 function readPngAsDataUrl(file, maxSide = 192) {
   return new Promise((resolve, reject) => {
@@ -71,10 +85,10 @@ function isValidPngSource(value) {
   if (!clean) return true;
   return (
     clean.startsWith("data:image/png") ||
+    clean.startsWith("data:image/gif") ||
     clean.startsWith("https://") ||
     clean.startsWith("http://") ||
     clean.startsWith("images/") ||
-    clean.startsWith("data:image/gif") ||
     clean.startsWith("./") ||
     clean.startsWith("/")
   );
@@ -88,6 +102,10 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       <div class="actions" style="margin-top:0;margin-bottom:12px;">
         <button type="button" id="hubFocusPostBtn" class="secondary">Новый пост вики</button>
         <button type="button" id="hubToggleFileFormBtn" class="primary">Добавить файл / карточку меню</button>
+        <label class="tool-chip" style="cursor:pointer;margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;">
+          <input type="checkbox" id="hubSnowToggle">
+          Снег на шапке сайта
+        </label>
       </div>
 
       <form id="hubMenuItemForm" class="hidden" style="padding:14px;border:1px solid var(--border);border-radius:12px;background:#f8fafc;">
@@ -113,19 +131,18 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
 
         <label for="hubSpoilerTitleInput">Заголовок спойлера (необязательно)</label>
         <input id="hubSpoilerTitleInput" type="text" placeholder="Например: Инструкция по установке">
-        
+
         <label for="hubSpoilerBodyInput">Скрытый текст спойлера</label>
         <textarea id="hubSpoilerBodyInput" rows="2" placeholder="Появится после нажатия на кнопку"></textarea>
 
-
-        <label for="hubIconFileInput">PNG-иконка с устройства (автоматически сжимается до 192×192)</label>
+        <label for="hubIconFileInput">PNG или GIF-иконка с устройства (PNG сжимается до 192×192)</label>
         <input id="hubIconFileInput" type="file" accept="image/png,image/gif,.png,.gif">
 
-        <label for="hubIconUrlInput">Или путь / HTTPS-ссылка на PNG-иконку</label>
+        <label for="hubIconUrlInput">Или путь / HTTPS-ссылка на PNG/GIF-иконку</label>
         <input id="hubIconUrlInput" type="text" placeholder="images/files/my-icon.png или https://...">
 
         <div id="hubIconPreviewWrap" class="hidden" style="margin-top:10px;display:flex;align-items:center;gap:12px;">
-          <img id="hubIconPreview" alt="Предпросмотр PNG" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:#fff;padding:4px;">
+          <img id="hubIconPreview" alt="Предпросмотр иконки" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:#fff;padding:4px;">
           <button type="button" id="hubClearIconBtn" class="danger">Убрать иконку</button>
         </div>
 
@@ -148,6 +165,8 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
   const titleInput = container.querySelector("#hubTitleInput");
   const descInput = container.querySelector("#hubDescInput");
   const urlInput = container.querySelector("#hubUrlInput");
+  const spoilerTitleInput = container.querySelector("#hubSpoilerTitleInput");
+  const spoilerBodyInput = container.querySelector("#hubSpoilerBodyInput");
   const iconFileInput = container.querySelector("#hubIconFileInput");
   const iconUrlInput = container.querySelector("#hubIconUrlInput");
   const previewWrap = container.querySelector("#hubIconPreviewWrap");
@@ -184,6 +203,8 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     titleInput.value = "";
     descInput.value = "";
     urlInput.value = "";
+    spoilerTitleInput.value = "";
+    spoilerBodyInput.value = "";
     uploadedPngDataUrl = "";
     iconFileInput.value = "";
     iconUrlInput.value = "";
@@ -201,10 +222,12 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     titleInput.value = data.title || "";
     descInput.value = data.description || data.desc || "";
     urlInput.value = data.downloadUrl || data.url || data.fileUrl || "";
+    spoilerTitleInput.value = data.spoilerTitle || "";
+    spoilerBodyInput.value = data.spoilerBody || "";
 
     const existingIcon = String(data.icon || data.pngIcon || data.iconUrl || "").trim();
     iconFileInput.value = "";
-    if (existingIcon.startsWith("data:image/png")) {
+    if (existingIcon.startsWith("data:image/png") || existingIcon.startsWith("data:image/gif")) {
       uploadedPngDataUrl = existingIcon;
       iconUrlInput.value = "";
     } else {
@@ -220,11 +243,6 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
   container.querySelector("#hubFocusPostBtn").addEventListener("click", () => {
     if (typeof onOpenPostEditor === "function") onOpenPostEditor();
   });
-
-  <label class="tool-chip" style="cursor:pointer;margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;">
-  <input type="checkbox" id="hubSnowToggle">
-  Снег на шапке сайта
-</label>
 
   container.querySelector("#hubToggleFileFormBtn").addEventListener("click", () => {
     if (editingItemId) {
@@ -254,7 +272,7 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     try {
       uploadedPngDataUrl = await readPngAsDataUrl(file);
       iconUrlInput.value = "";
-      setStatus("PNG-иконка готова к сохранению.");
+      setStatus("Иконка готова к сохранению.");
       updatePreview();
     } catch (err) {
       uploadedPngDataUrl = "";
@@ -321,7 +339,8 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
           formatAdminDateTime(data.createdAt) +
           " • Изменено: " +
           formatAdminDateTime(data.updatedAt);
-
+        textWrap.append(title, meta);
+        left.appendChild(textWrap);
 
         const btns = document.createElement("div");
         btns.className = "actions";
@@ -332,9 +351,6 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         editBtn.className = "secondary";
         editBtn.textContent = "Изменить";
         editBtn.addEventListener("click", () => startEditing(docSnap.id, data));
-        container.querySelector("#hubSpoilerTitleInput").value = data.spoilerTitle || "";
-        container.querySelector("#hubSpoilerBodyInput").value = data.spoilerBody || "";
-
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -372,7 +388,7 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
 
     const iconValue = uploadedPngDataUrl || iconUrlInput.value.trim();
     if (!isValidPngSource(iconValue)) {
-      setStatus("Укажи корректный PNG-файл, путь images/... или ссылку https://...", true);
+      setStatus("Укажи корректный PNG/GIF-файл, путь images/... или ссылку https://...", true);
       return;
     }
 
@@ -390,12 +406,12 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       title,
       description,
       downloadUrl,
+      spoilerTitle: spoilerTitleInput.value.trim(),
+      spoilerBody: spoilerBodyInput.value.trim(),
       icon: iconValue,
       pngIcon: iconValue,
       keyProof: keySecret,
       updatedAt: serverTimestamp()
-      spoilerTitle: container.querySelector("#hubSpoilerTitleInput").value.trim(),
-      spoilerBody: container.querySelector("#hubSpoilerBodyInput").value.trim(),
     };
 
     const wasEditing = Boolean(editingItemId);
@@ -410,8 +426,6 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       resetForm();
       setStatus(wasEditing ? "Карточка обновлена." : "Карточка сохранена.");
       await loadItems();
-      container.querySelector("#hubSpoilerTitleInput").value = "";
-      container.querySelector("#hubSpoilerBodyInput").value = "";
     } catch (err) {
       setStatus("Ошибка Firestore: " + err.message, true);
     }
@@ -420,51 +434,37 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
   const snowToggle = container.querySelector("#hubSnowToggle");
   const siteSettingsRef = doc(db, "settings", "site");
 
-getDoc(siteSettingsRef)
-  .then((snap) => {
-    if (snap.exists() && snowToggle) {
-      snowToggle.checked = Boolean(snap.data().snowEnabled);
-    }
-  })
-  .catch(() => {});
+  getDoc(siteSettingsRef)
+    .then((snap) => {
+      if (snap.exists() && snowToggle) {
+        snowToggle.checked = Boolean(snap.data().snowEnabled);
+      }
+    })
+    .catch(() => {});
 
-snowToggle?.addEventListener("change", async () => {
-  const keySecret = typeof getKeySecret === "function" ? getKeySecret() : null;
-  if (!keySecret) {
-    snowToggle.checked = !snowToggle.checked;
-    setStatus("Сначала подтверди вход картинкой-ключом.", true);
-    return;
-  }
-  try {
-    await setDoc(
-      siteSettingsRef,
-      {
-        snowEnabled: snowToggle.checked,
-        keyProof: keySecret,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
-    setStatus(snowToggle.checked ? "Снег на шапке включён." : "Снег на шапке выключен.");
-  } catch (err) {
-    snowToggle.checked = !snowToggle.checked;
-    setStatus("Ошибка сохранения настройки снега: " + err.message, true);
-  }
-});
+  snowToggle?.addEventListener("change", async () => {
+    const keySecret = typeof getKeySecret === "function" ? getKeySecret() : null;
+    if (!keySecret) {
+      snowToggle.checked = !snowToggle.checked;
+      setStatus("Сначала подтверди вход картинкой-ключом.", true);
+      return;
+    }
+    try {
+      await setDoc(
+        siteSettingsRef,
+        {
+          snowEnabled: snowToggle.checked,
+          keyProof: keySecret,
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+      setStatus(snowToggle.checked ? "Снег на шапке включён." : "Снег на шапке выключен.");
+    } catch (err) {
+      snowToggle.checked = !snowToggle.checked;
+      setStatus("Ошибка сохранения настройки снега: " + err.message, true);
+    }
+  });
 
   loadItems();
-}
-
-function formatAdminDateTime(value) {
-    if (!value) return "—";
-    const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
-    if (Number.isNaN(date.getTime())) return "—";
-    return date.toLocaleString("ru-RU", {
-        timeZone: "Asia/Yekaterinburg",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-    });
 }
