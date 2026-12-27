@@ -1,352 +1,308 @@
 import {
   collection,
   addDoc,
-  getDocs,
   deleteDoc,
   doc,
+  getDocs,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-export const ADMIN_ACTIONS = [
-  { id: "post", label: "Создать пост" },
-  { id: "file", label: "Выложить файл" },
-  { id: "project", label: "Объявить о проекте" },
-  { id: "story", label: "Создать историю" },
-  { id: "mail", label: "Написать письмо" }
-];
+const MENU_COLLECTION = "menuItems";
 
-function makeField(labelText, inputEl) {
-  const wrap = document.createElement("div");
-  wrap.style.marginBottom = "10px";
-  const label = document.createElement("label");
-  label.textContent = labelText;
-  label.style.display = "block";
-  label.style.fontWeight = "600";
-  label.style.fontSize = "14px";
-  label.style.marginBottom = "4px";
-  wrap.append(label, inputEl);
-  return wrap;
-}
+const SECTION_LABELS = {
+  files: "Файлы",
+  projects: "Другие проекты",
+  tips: "Рекомендации и советы",
+  socials: "Другие соц. сети",
+  ads: "Реклама"
+};
 
-function makeInput(type = "text", placeholder = "") {
-  const el = document.createElement(type === "textarea" ? "textarea" : "input");
-  if (type !== "textarea") el.type = type;
-  else el.rows = 4;
-  el.placeholder = placeholder;
-  el.style.width = "100%";
-  el.style.padding = "10px 12px";
-  el.style.border = "1px solid #d8dee6";
-  el.style.borderRadius = "10px";
-  el.style.fontSize = "14px";
-  el.style.fontFamily = "inherit";
-  return el;
-}
-
-function makeSubmit(text) {
-  const btn = document.createElement("button");
-  btn.type = "submit";
-  btn.textContent = text;
-  btn.style.background = "#1d7a4c";
-  btn.style.color = "#fff";
-  btn.style.border = "none";
-  btn.style.borderRadius = "10px";
-  btn.style.padding = "10px 16px";
-  btn.style.fontSize = "15px";
-  btn.style.fontWeight = "600";
-  btn.style.cursor = "pointer";
-  return btn;
-}
-
-export function mountAdminActionHub(containerEl, ctx) {
-  if (!containerEl) return;
-  const { db, getKeySecret, onOpenPostEditor } = ctx;
-
-  containerEl.innerHTML = "";
-  const buttonsWrap = document.createElement("div");
-  buttonsWrap.style.display = "flex";
-  buttonsWrap.style.flexDirection = "column";
-  buttonsWrap.style.gap = "12px";
-
-  const panelWrap = document.createElement("div");
-  panelWrap.style.marginTop = "16px";
-
-  function requireKey(statusEl) {
-    const key = typeof getKeySecret === "function" ? getKeySecret() : "";
-    if (!key) {
-      statusEl.textContent = "Сначала подтверди вход картинкой-ключом.";
-      statusEl.style.color = "#b42318";
-      return null;
+function readPngAsDataUrl(file, maxSide = 192) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      resolve("");
+      return;
     }
-    return key;
-  }
-
-  function renderFileForm() {
-    panelWrap.innerHTML = "";
-    const form = document.createElement("form");
-    const title = makeInput("text", "Например: Архив спрайтов");
-    const desc = makeInput("textarea", "Короткое описание файла");
-    const url = makeInput("url", "https://drive.google.com/...");
-    const kind = document.createElement("select");
-    kind.innerHTML = '<option value="zip">Иконка ZIP</option><option value="tree">Иконка ёлки (мод)</option>';
-    kind.style.width = "100%";
-    kind.style.padding = "10px";
-    kind.style.borderRadius = "10px";
-    kind.style.border = "1px solid #d8dee6";
-    const status = document.createElement("p");
-    status.style.marginTop = "8px";
-    status.style.fontSize = "14px";
-
-    form.append(
-      makeField("Название файла", title),
-      makeField("Описание", desc),
-      makeField("Ссылка (https://...)", url),
-      makeField("Значок карточки", kind),
-      makeSubmit("Сохранить файл"),
-      status
-    );
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const keyProof = requireKey(status);
-      if (!keyProof) return;
-      status.textContent = "Сохраняю...";
-      status.style.color = "#1d7a4c";
-      try {
-        await addDoc(collection(db, "files"), {
-          title: title.value.trim(),
-          desc: desc.value.trim(),
-          url: url.value.trim(),
-          fileKind: kind.value,
-          keyProof,
-          createdAt: serverTimestamp()
-        });
-        status.textContent = "Файл добавлен в раздел «Файлы».";
-        form.reset();
-      } catch (err) {
-        status.textContent = "Ошибка: " + err.message;
-        status.style.color = "#b42318";
-      }
-    };
-    panelWrap.appendChild(form);
-  }
-
-  function renderProjectForm() {
-    panelWrap.innerHTML = "";
-    const form = document.createElement("form");
-    const title = makeInput("text", "Название проекта");
-    const desc = makeInput("textarea", "Описание проекта");
-    const logoUrl = makeInput("url", "https://... (необязательно)");
-    const url = makeInput("url", "https://... (ссылка на проект)");
-    const status = document.createElement("p");
-    status.style.marginTop = "8px";
-    status.style.fontSize = "14px";
-
-    form.append(
-      makeField("Название проекта", title),
-      makeField("Описание", desc),
-      makeField("Ссылка на логотип", logoUrl),
-      makeField("Ссылка на проект", url),
-      makeSubmit("Опубликовать проект"),
-      status
-    );
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const keyProof = requireKey(status);
-      if (!keyProof) return;
-      status.textContent = "Сохраняю...";
-      status.style.color = "#1d7a4c";
-      try {
-        await addDoc(collection(db, "projects"), {
-          title: title.value.trim(),
-          desc: desc.value.trim(),
-          logoUrl: logoUrl.value.trim(),
-          url: url.value.trim(),
-          keyProof,
-          createdAt: serverTimestamp()
-        });
-        status.textContent = "Проект добавлен в раздел «Другие проекты».";
-        form.reset();
-      } catch (err) {
-        status.textContent = "Ошибка: " + err.message;
-        status.style.color = "#b42318";
-      }
-    };
-    panelWrap.appendChild(form);
-  }
-
-  function renderStoryForm() {
-    panelWrap.innerHTML = "";
-    const form = document.createElement("form");
-    const title = makeInput("text", "Название истории");
-    const channel = makeInput("text", "Канал (например: pva или lein)");
-    const body = makeInput("textarea", "Текст истории");
-    const status = document.createElement("p");
-    status.style.marginTop = "8px";
-    status.style.fontSize = "14px";
-
-    form.append(
-      makeField("Заголовок истории", title),
-      makeField("Канал", channel),
-      makeField("Текст", body),
-      makeSubmit("Сохранить историю"),
-      status
-    );
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const keyProof = requireKey(status);
-      if (!keyProof) return;
-      status.textContent = "Сохраняю...";
-      status.style.color = "#1d7a4c";
-      try {
-        await addDoc(collection(db, "stories"), {
-          title: title.value.trim(),
-          channel: channel.value.trim() || "pva",
-          body: body.value.trim(),
-          keyProof,
-          createdAt: serverTimestamp()
-        });
-        status.textContent = "История сохранена.";
-        form.reset();
-      } catch (err) {
-        status.textContent = "Ошибка: " + err.message;
-        status.style.color = "#b42318";
-      }
-    };
-    panelWrap.appendChild(form);
-  }
-
-  async function renderMailPanel() {
-    panelWrap.innerHTML = "<p style='font-size:14px;color:#5c6777;'>Загружаю входящие заявки и форму письма...</p>";
-    const box = document.createElement("div");
-
-    const form = document.createElement("form");
-    const toEmail = makeInput("email", "Кому (email получателя)");
-    const subject = makeInput("text", "Тема письма");
-    const message = makeInput("textarea", "Текст письма");
-    const status = document.createElement("p");
-    status.style.margin = "8px 0 16px";
-    status.style.fontSize = "14px";
-
-    form.append(
-      makeField("Кому", toEmail),
-      makeField("Тема", subject),
-      makeField("Сообщение", message),
-      makeSubmit("Сохранить письмо"),
-      status
-    );
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const keyProof = requireKey(status);
-      if (!keyProof) return;
-      status.textContent = "Сохраняю...";
-      status.style.color = "#1d7a4c";
-      try {
-        await addDoc(collection(db, "mail"), {
-          to: toEmail.value.trim(),
-          subject: subject.value.trim(),
-          message: message.value.trim(),
-          keyProof,
-          createdAt: serverTimestamp()
-        });
-        status.textContent = "Письмо сохранено в коллекции mail.";
-        form.reset();
-      } catch (err) {
-        status.textContent = "Ошибка: " + err.message;
-        status.style.color = "#b42318";
-      }
-    };
-
-    const inboxTitle = document.createElement("h3");
-    inboxTitle.textContent = "Заявки (Реклама и Рекомендации)";
-    inboxTitle.style.fontSize = "15px";
-    inboxTitle.style.marginBottom = "8px";
-
-    const list = document.createElement("div");
-    try {
-      const snap = await getDocs(collection(db, "requests"));
-      if (snap.empty) {
-        list.textContent = "Заявок пока нет.";
-      } else {
-        snap.forEach((d) => {
-          const item = d.data();
-          const card = document.createElement("div");
-          card.style.border = "1px solid #d8dee6";
-          card.style.borderRadius = "10px";
-          card.style.padding = "10px";
-          card.style.marginBottom = "8px";
-
-          const head = document.createElement("strong");
-          head.textContent = (item.section === "ads" ? "[Реклама] " : "[Совет] ") + (item.title || "");
-          const meta = document.createElement("div");
-          meta.style.fontSize = "13px";
-          meta.style.color = "#5c6777";
-          meta.textContent = "Канал: " + (item.channel || "-") + " • Почта: " + (item.email || "-");
-          const desc = document.createElement("p");
-          desc.style.margin = "6px 0";
-          desc.style.fontSize = "14px";
-          desc.textContent = item.description || "";
-
-          const del = document.createElement("button");
-          del.type = "button";
-          del.textContent = "Удалить заявку";
-          del.style.fontSize = "12px";
-          del.style.padding = "4px 8px";
-          del.style.borderRadius = "6px";
-          del.style.border = "1px solid #fecdca";
-          del.style.background = "#fef3f2";
-          del.style.color = "#b42318";
-          del.style.cursor = "pointer";
-          del.onclick = async () => {
-            await deleteDoc(doc(db, "requests", d.id));
-            card.remove();
-          };
-
-          card.append(head, meta, desc, del);
-          list.appendChild(card);
-        });
-      }
-    } catch (err) {
-      list.textContent = "Не удалось загрузить заявки: " + err.message;
+    if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
+      reject(new Error("Выбери картинку в формате PNG (.png)."));
+      return;
     }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Не удалось прочитать PNG-файл."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Файл повреждён или не является картинкой PNG."));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
-    box.append(form, inboxTitle, list);
-    panelWrap.innerHTML = "";
-    panelWrap.appendChild(box);
+function isValidPngSource(value) {
+  const clean = String(value || "").trim();
+  if (!clean) return true;
+  return (
+    clean.startsWith("data:image/png") ||
+    clean.startsWith("https://") ||
+    clean.startsWith("http://") ||
+    clean.startsWith("images/") ||
+    clean.startsWith("./") ||
+    clean.startsWith("/")
+  );
+}
+
+export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEditor } = {}) {
+  if (!container || !db) return;
+
+  container.innerHTML = `
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+      <div class="actions" style="margin-top:0;margin-bottom:12px;">
+        <button type="button" id="hubFocusPostBtn" class="secondary">Новый пост вики</button>
+        <button type="button" id="hubToggleFileFormBtn" class="primary">Добавить файл / карточку меню</button>
+      </div>
+
+      <form id="hubMenuItemForm" class="hidden" style="padding:14px;border:1px solid var(--border);border-radius:12px;background:#f8fafc;">
+        <h2 style="margin-top:0;">Карточка раздела верхнего меню</h2>
+
+        <label for="hubSectionSelect">Раздел</label>
+        <select id="hubSectionSelect">
+          <option value="files">Файлы</option>
+          <option value="projects">Другие проекты</option>
+          <option value="tips">Рекомендации и советы</option>
+          <option value="socials">Другие соц. сети</option>
+          <option value="ads">Реклама</option>
+        </select>
+
+        <label for="hubTitleInput">Название файла или карточки</label>
+        <input id="hubTitleInput" type="text" required placeholder="Например: Gacha Jammerix">
+
+        <label for="hubDescInput">Короткое описание</label>
+        <textarea id="hubDescInput" rows="2" placeholder="Что это за файл или проект"></textarea>
+
+        <label for="hubUrlInput">Ссылка на скачивание или страницу (необязательно)</label>
+        <input id="hubUrlInput" type="text" placeholder="https://...">
+
+        <label for="hubIconFileInput">PNG-иконка с устройства (автоматически сжимается до 192×192)</label>
+        <input id="hubIconFileInput" type="file" accept="image/png,.png">
+
+        <label for="hubIconUrlInput">Или путь / HTTPS-ссылка на PNG-иконку</label>
+        <input id="hubIconUrlInput" type="text" placeholder="images/files/my-icon.png или https://...">
+
+        <div id="hubIconPreviewWrap" class="hidden" style="margin-top:10px;display:flex;align-items:center;gap:12px;">
+          <img id="hubIconPreview" alt="Предпросмотр PNG" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:#fff;padding:4px;">
+          <button type="button" id="hubClearIconBtn" class="danger">Убрать иконку</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary">Сохранить карточку</button>
+        </div>
+        <div id="hubMenuStatus" class="status"></div>
+      </form>
+
+      <div id="hubMenuItemsList" style="margin-top:14px;"></div>
+    </div>
+  `;
+
+  const form = container.querySelector("#hubMenuItemForm");
+  const sectionSelect = container.querySelector("#hubSectionSelect");
+  const titleInput = container.querySelector("#hubTitleInput");
+  const descInput = container.querySelector("#hubDescInput");
+  const urlInput = container.querySelector("#hubUrlInput");
+  const iconFileInput = container.querySelector("#hubIconFileInput");
+  const iconUrlInput = container.querySelector("#hubIconUrlInput");
+  const previewWrap = container.querySelector("#hubIconPreviewWrap");
+  const previewImg = container.querySelector("#hubIconPreview");
+  const clearIconBtn = container.querySelector("#hubClearIconBtn");
+  const statusEl = container.querySelector("#hubMenuStatus");
+  const listEl = container.querySelector("#hubMenuItemsList");
+
+  let uploadedPngDataUrl = "";
+
+  function setStatus(text, isErr = false) {
+    statusEl.textContent = text;
+    statusEl.className = "status " + (text ? (isErr ? "err" : "ok") : "");
   }
 
-  ADMIN_ACTIONS.forEach((action) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = action.label;
-    btn.style.width = "100%";
-    btn.style.textAlign = "left";
-    btn.style.padding = "14px 16px";
-    btn.style.border = "none";
-    btn.style.borderRadius = "6px";
-    btn.style.background = "#eff1f3";
-    btn.style.color = "#111827";
-    btn.style.fontSize = "16px";
-    btn.style.fontWeight = "800";
-    btn.style.cursor = "pointer";
-    btn.onclick = () => {
-      if (action.id === "post") {
-        panelWrap.innerHTML = "";
-        if (typeof onOpenPostEditor === "function") onOpenPostEditor();
-      } else if (action.id === "file") {
-        renderFileForm();
-      } else if (action.id === "project") {
-        renderProjectForm();
-      } else if (action.id === "story") {
-        renderStoryForm();
-      } else if (action.id === "mail") {
-        renderMailPanel();
-      }
-    };
-    buttonsWrap.appendChild(btn);
+  function updatePreview() {
+    const src = uploadedPngDataUrl || iconUrlInput.value.trim();
+    if (src && isValidPngSource(src)) {
+      previewImg.src = src;
+      previewWrap.classList.remove("hidden");
+    } else {
+      previewImg.removeAttribute("src");
+      previewWrap.classList.add("hidden");
+    }
+  }
+
+  container.querySelector("#hubFocusPostBtn").addEventListener("click", () => {
+    if (typeof onOpenPostEditor === "function") onOpenPostEditor();
   });
 
-  containerEl.append(buttonsWrap, panelWrap);
+  container.querySelector("#hubToggleFileFormBtn").addEventListener("click", () => {
+    form.classList.toggle("hidden");
+    if (!form.classList.contains("hidden")) {
+      loadItems();
+    }
+  });
+
+  iconFileInput.addEventListener("change", async () => {
+    const file = iconFileInput.files && iconFileInput.files[0];
+    if (!file) {
+      uploadedPngDataUrl = "";
+      updatePreview();
+      return;
+    }
+    try {
+      uploadedPngDataUrl = await readPngAsDataUrl(file);
+      iconUrlInput.value = "";
+      setStatus("PNG-иконка готова к сохранению.");
+      updatePreview();
+    } catch (err) {
+      uploadedPngDataUrl = "";
+      iconFileInput.value = "";
+      setStatus(err.message, true);
+      updatePreview();
+    }
+  });
+
+  iconUrlInput.addEventListener("input", () => {
+    if (iconUrlInput.value.trim()) {
+      uploadedPngDataUrl = "";
+      iconFileInput.value = "";
+    }
+    updatePreview();
+  });
+
+  clearIconBtn.addEventListener("click", () => {
+    uploadedPngDataUrl = "";
+    iconFileInput.value = "";
+    iconUrlInput.value = "";
+    updatePreview();
+  });
+
+  async function loadItems() {
+    listEl.textContent = "Загрузка карточек меню...";
+    try {
+      const snap = await getDocs(collection(db, MENU_COLLECTION));
+      if (snap.empty) {
+        listEl.textContent = "";
+        return;
+      }
+      listEl.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const data = docSnap.data() || {};
+        const row = document.createElement("div");
+        row.className = "post-item";
+
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.alignItems = "center";
+        left.style.gap = "10px";
+
+        const iconSrc = data.icon || data.pngIcon || data.iconUrl || "";
+        if (iconSrc && isValidPngSource(iconSrc)) {
+          const thumb = document.createElement("img");
+          thumb.src = iconSrc;
+          thumb.alt = data.title || "";
+          thumb.style.width = "38px";
+          thumb.style.height = "38px";
+          thumb.style.objectFit = "contain";
+          thumb.style.borderRadius = "8px";
+          left.appendChild(thumb);
+        }
+
+        const textWrap = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = data.title || "(без названия)";
+        const meta = document.createElement("div");
+        meta.className = "post-meta";
+        meta.textContent = SECTION_LABELS[data.section] || data.section || "Файлы";
+        textWrap.append(title, meta);
+        left.appendChild(textWrap);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Удалить";
+        delBtn.addEventListener("click", async () => {
+          if (!confirm("Удалить эту карточку?")) return;
+          try {
+            await deleteDoc(doc(db, MENU_COLLECTION, docSnap.id));
+            await loadItems();
+          } catch (err) {
+            setStatus("Ошибка удаления: " + err.message, true);
+          }
+        });
+
+        row.append(left, delBtn);
+        listEl.appendChild(row);
+      });
+    } catch (err) {
+      listEl.textContent = "Не удалось загрузить карточки: " + err.message;
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const keySecret = typeof getKeySecret === "function" ? getKeySecret() : null;
+    if (!keySecret) {
+      setStatus("Сначала подтверди вход картинкой-ключом.", true);
+      return;
+    }
+
+    const iconValue = uploadedPngDataUrl || iconUrlInput.value.trim();
+    if (!isValidPngSource(iconValue)) {
+      setStatus("Укажи корректный PNG-файл, путь images/... или ссылку https://...", true);
+      return;
+    }
+
+    const title = titleInput.value.trim();
+    const description = descInput.value.trim();
+    const downloadUrl = urlInput.value.trim();
+
+    if (!title || (!description && !downloadUrl)) {
+      setStatus("Заполни название и описание (или ссылку на скачивание).", true);
+      return;
+    }
+
+    setStatus("Сохраняю карточку...");
+    try {
+      await addDoc(collection(db, MENU_COLLECTION), {
+        section: sectionSelect.value,
+        title,
+        description,
+        downloadUrl,
+        icon: iconValue,
+        pngIcon: iconValue,
+        keyProof: keySecret,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      titleInput.value = "";
+      descInput.value = "";
+      urlInput.value = "";
+      uploadedPngDataUrl = "";
+      iconFileInput.value = "";
+      iconUrlInput.value = "";
+      updatePreview();
+      setStatus("Карточка сохранена.");
+      await loadItems();
+    } catch (err) {
+      setStatus("Ошибка Firestore: " + err.message, true);
+    }
+  });
+
+  loadItems();
 }
