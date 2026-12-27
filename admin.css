@@ -335,3 +335,30 @@ button.danger {
   font-weight: 700;
   color: #475467;
 }
+
+.wiki-spoiler {
+    margin: 12px 0;
+    border: 1px solid var(--border-color, #d8dee6);
+    border-radius: 10px;
+    background: var(--green-soft, #f8fafc);
+    padding: 8px 12px;
+}
+
+.wiki-spoiler summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--green-dark, #1d7a4c);
+}
+
+.wiki-spoiler-body {
+    margin-top: 8px;
+    white-space: pre-wrap;
+}
+
+.wiki-loop-media {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+    margin: 10px 0;
+}
