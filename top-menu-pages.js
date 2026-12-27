@@ -72,6 +72,14 @@ function buildMenuCard(item, openPost) {
   const card = document.createElement("article");
   card.className = "channel-card tm-card";
 
+  const createdText = formatPublicDate(item.createdAt);
+  if (createdText) {
+    const dateEl = document.createElement("div");
+    dateEl.className = "card-date";
+    dateEl.textContent = "Создано: " + createdText;
+    card.appendChild(dateEl);
+  }
+
   const iconNode = createIconNode(item);
   if (iconNode) {
     card.appendChild(iconNode);
