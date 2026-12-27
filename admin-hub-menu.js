@@ -221,6 +221,11 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     if (typeof onOpenPostEditor === "function") onOpenPostEditor();
   });
 
+  <label class="tool-chip" style="cursor:pointer;margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;">
+  <input type="checkbox" id="hubSnowToggle">
+  Снег на шапке сайта
+</label>
+
   container.querySelector("#hubToggleFileFormBtn").addEventListener("click", () => {
     if (editingItemId) {
       resetForm();
