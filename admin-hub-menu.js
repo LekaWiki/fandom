@@ -253,6 +253,19 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     }
     form.classList.toggle("hidden");
     if (!form.classList.contains("hidden")) {
+        const storiesMount = document.createElement("div");
+  storiesMount.id = "hubStoriesMount";
+  container.appendChild(storiesMount);
+
+  import("./stories-addon.js")
+    .then((mod) => {
+      if (typeof mod.mountStoriesAdminPanel === "function") {
+        mod.mountStoriesAdminPanel(storiesMount, { db, getKeySecret });
+      }
+    })
+    .catch((err) => {
+      console.warn("Не удалось загрузить stories-addon.js:", err);
+    });
       loadItems();
     }
   });
