@@ -129,6 +129,42 @@ modal?.addEventListener("click", (e) => {
     if (e.target === modal) modal.style.display = "none";
 });
 
+function applyHeaderSnow(enabled) {
+    const hero = document.getElementById("heroSky");
+    if (!hero) return;
+    let layer = document.getElementById("heroSnowLayer");
+    if (!enabled) {
+        layer?.remove();
+        return;
+    }
+    if (layer) return;
+    layer = document.createElement("div");
+    layer.id = "heroSnowLayer";
+    layer.className = "hero-snow";
+    layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 28; i++) {
+        const flake = document.createElement("span");
+        flake.className = "snowflake";
+        flake.style.left = ((i * 37) % 100) + "%";
+        flake.style.animationDuration = (4 + (i % 5)) + "s";
+        flake.style.animationDelay = ((i % 7) * -0.7) + "s";
+        flake.style.opacity = String(0.45 + (i % 5) * 0.11);
+        const size = 4 + (i % 5);
+        flake.style.width = size + "px";
+        flake.style.height = size + "px";
+        layer.appendChild(flake);
+    }
+    hero.appendChild(layer);
+}
+
+getDoc(doc(db, "settings", "site"))
+    .then((snap) => {
+        if (snap.exists() && snap.data().snowEnabled === true) {
+            applyHeaderSnow(true);
+        }
+    })
+    .catch(() => {});
+
 function buildPostCard(post, compactMode) {
     const chKey = normalizeChannel(post.channel);
     const chMeta = getChannelMeta(chKey);
