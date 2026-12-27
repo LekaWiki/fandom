@@ -417,6 +417,41 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     }
   });
 
+  const snowToggle = container.querySelector("#hubSnowToggle");
+  const siteSettingsRef = doc(db, "settings", "site");
+
+getDoc(siteSettingsRef)
+  .then((snap) => {
+    if (snap.exists() && snowToggle) {
+      snowToggle.checked = Boolean(snap.data().snowEnabled);
+    }
+  })
+  .catch(() => {});
+
+snowToggle?.addEventListener("change", async () => {
+  const keySecret = typeof getKeySecret === "function" ? getKeySecret() : null;
+  if (!keySecret) {
+    snowToggle.checked = !snowToggle.checked;
+    setStatus("Сначала подтверди вход картинкой-ключом.", true);
+    return;
+  }
+  try {
+    await setDoc(
+      siteSettingsRef,
+      {
+        snowEnabled: snowToggle.checked,
+        keyProof: keySecret,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+    setStatus(snowToggle.checked ? "Снег на шапке включён." : "Снег на шапке выключен.");
+  } catch (err) {
+    snowToggle.checked = !snowToggle.checked;
+    setStatus("Ошибка сохранения настройки снега: " + err.message, true);
+  }
+});
+
   loadItems();
 }
 
