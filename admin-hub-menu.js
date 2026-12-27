@@ -24,8 +24,21 @@ function readPngAsDataUrl(file, maxSide = 192) {
       resolve("");
       return;
     }
-    if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
-      reject(new Error("Выбери картинку в формате PNG (.png)."));
+    const lowerName = file.name.toLowerCase();
+    const isGif = file.type === "image/gif" || lowerName.endsWith(".gif");
+    if (isGif) {
+      if (file.size > 650 * 1024) {
+        reject(new Error("GIF больше 650 КБ — вставь его по ссылке https://... или из папки images/."));
+        return;
+      }
+      const gifReader = new FileReader();
+      gifReader.onerror = () => reject(new Error("Не удалось прочитать GIF-файл."));
+      gifReader.onload = () => resolve(String(gifReader.result || ""));
+      gifReader.readAsDataURL(file);
+      return;
+    }
+    if (file.type !== "image/png" && !lowerName.endsWith(".png")) {
+      reject(new Error("Выбери картинку в формате PNG (.png) или GIF (.gif)."));
       return;
     }
     const reader = new FileReader();
