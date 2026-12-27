@@ -240,9 +240,13 @@ async function loadPosts() {
         (data.channel || "mickeymouseavi") +
         " • " +
         (data.category || "Без раздела") +
+        " • Создано: " +
+        formatAdminDateTime(data.createdAt) +
+        " • Изменено: " +
+        formatAdminDateTime(data.updatedAt) +
         " • ID: " +
         docSnap.id;
-      info.append(title, meta);
+
 
       const btns = document.createElement("div");
       btns.className = "actions actions-compact";
