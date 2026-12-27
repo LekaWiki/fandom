@@ -40,6 +40,7 @@ function resolvePngIcon(item) {
     raw.startsWith("http://") ||
     raw.startsWith("images/") ||
     raw.startsWith("./") ||
+    raw.startsWith("data:image/gif") ||
     raw.startsWith("/")
   ) {
     return raw;
@@ -95,6 +96,15 @@ function buildMenuCard(item, openPost) {
   btn.textContent = "Узнать подробности";
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
+    const spTitle = String(item.spoilerTitle || "").trim();
+    const spBody = String(item.spoilerBody || "").trim();
+    const safeSpTitle = spTitle.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const safeSpBody = spBody.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const spoilerHtml =
+      spTitle && spBody
+      ? `<details class="wiki-spoiler"><summary>${safeSpTitle}</summary><div class="wiki-spoiler-body">${safeSpBody}</div></details>`
+      : "";
+
     const extraLink = String(item.downloadUrl || item.url || item.fileUrl || "").trim();
     const linkHtml = extraLink
       ? `<p style="margin-top:12px;"><a class="ext-link" href="${extraLink.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">Открыть / скачать</a></p>`
