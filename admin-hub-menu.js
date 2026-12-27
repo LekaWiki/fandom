@@ -109,6 +109,13 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         <label for="hubUrlInput">Ссылка на скачивание или страницу (необязательно)</label>
         <input id="hubUrlInput" type="text" placeholder="https://...">
 
+        <label for="hubSpoilerTitleInput">Заголовок спойлера (необязательно)</label>
+        <input id="hubSpoilerTitleInput" type="text" placeholder="Например: Инструкция по установке">
+        
+        <label for="hubSpoilerBodyInput">Скрытый текст спойлера</label>
+        <textarea id="hubSpoilerBodyInput" rows="2" placeholder="Появится после нажатия на кнопку"></textarea>
+
+
         <label for="hubIconFileInput">PNG-иконка с устройства (автоматически сжимается до 192×192)</label>
         <input id="hubIconFileInput" type="file" accept="image/png,image/gif,.png,.gif">
 
