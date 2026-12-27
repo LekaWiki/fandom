@@ -225,6 +225,36 @@ export function setupEditor({ getCachedPosts }) {
     e.target.value = "";
   });
 
+  document.getElementById("spoilerBtn")?.addEventListener("click", () => {
+  const title = (prompt("Заголовок кнопки спойлера:", "Показать подробности") || "").trim();
+  if (!title) return;
+  const text = (prompt("Скрытый текст внутри спойлера:", "Дополнительный текст") || "").trim();
+  insertHtmlBlock(
+    `<details class="wiki-spoiler"><summary>${escapeHtml(title)}</summary><div class="wiki-spoiler-body">${escapeHtml(text)}</div></details><p><br></p>`
+  );
+});
+
+document.getElementById("gifBtn")?.addEventListener("click", () => {
+  const rawUrl = (prompt("Ссылка на GIF или короткое видео (.gif, .mp4, .webm):") || "").trim();
+  if (!rawUrl) return;
+  const isLocal = rawUrl.startsWith("images/") || rawUrl.startsWith("./") || rawUrl.startsWith("/");
+  if (!isLocal && !isSafeUrl(rawUrl, false)) {
+    alert("Укажи корректную ссылку https://... или путь images/...");
+    return;
+  }
+  const safe = escapeHtml(rawUrl);
+  const cleanPath = rawUrl.split("?")[0].toLowerCase();
+  if (cleanPath.endsWith(".mp4") || cleanPath.endsWith(".webm")) {
+    insertHtmlBlock(
+      `<video class="wiki-loop-media" src="${safe}" autoplay loop muted playsinline></video><p><br></p>`
+    );
+  } else {
+    insertHtmlBlock(
+      `<img class="wiki-loop-media" src="${safe}" alt="GIF" loading="lazy"><p><br></p>`
+    );
+  }
+});
+
   document.getElementById("postLinkBtn").addEventListener("click", () => {
     captureSelection();
     const cachedPosts = getCachedPosts();
