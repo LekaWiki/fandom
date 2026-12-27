@@ -321,6 +321,9 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         editBtn.className = "secondary";
         editBtn.textContent = "Изменить";
         editBtn.addEventListener("click", () => startEditing(docSnap.id, data));
+        container.querySelector("#hubSpoilerTitleInput").value = data.spoilerTitle || "";
+        container.querySelector("#hubSpoilerBodyInput").value = data.spoilerBody || "";
+
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -380,6 +383,8 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       pngIcon: iconValue,
       keyProof: keySecret,
       updatedAt: serverTimestamp()
+      spoilerTitle: container.querySelector("#hubSpoilerTitleInput").value.trim(),
+      spoilerBody: container.querySelector("#hubSpoilerBodyInput").value.trim(),
     };
 
     const wasEditing = Boolean(editingItemId);
@@ -394,6 +399,8 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       resetForm();
       setStatus(wasEditing ? "Карточка обновлена." : "Карточка сохранена.");
       await loadItems();
+      container.querySelector("#hubSpoilerTitleInput").value = "";
+      container.querySelector("#hubSpoilerBodyInput").value = "";
     } catch (err) {
       setStatus("Ошибка Firestore: " + err.message, true);
     }
