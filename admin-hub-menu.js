@@ -253,19 +253,6 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     }
     form.classList.toggle("hidden");
     if (!form.classList.contains("hidden")) {
-        const storiesMount = document.createElement("div");
-  storiesMount.id = "hubStoriesMount";
-  container.appendChild(storiesMount);
-
-  import("./stories-addon.js")
-    .then((mod) => {
-      if (typeof mod.mountStoriesAdminPanel === "function") {
-        mod.mountStoriesAdminPanel(storiesMount, { db, getKeySecret });
-      }
-    })
-    .catch((err) => {
-      console.warn("Не удалось загрузить stories-addon.js:", err);
-    });
       loadItems();
     }
   });
@@ -478,6 +465,35 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       setStatus("Ошибка сохранения настройки снега: " + err.message, true);
     }
   });
+
+  const storiesMount = document.createElement("div");
+  storiesMount.id = "hubStoriesMount";
+  container.appendChild(storiesMount);
+
+  import("./stories-addon.js")
+    .then((mod) => {
+      const fn = mod.mountAdminStoriesManager || mod.mountStoriesAdmin;
+      if (typeof fn === "function") {
+        fn(storiesMount, { db, getKeySecret });
+      }
+    })
+    .catch((err) => {
+      console.warn("Не удалось загрузить stories-addon.js:", err);
+    });
+
+  const mailMount = document.createElement("div");
+  mailMount.id = "hubMailMount";
+  container.appendChild(mailMount);
+
+  import("./mail-addon.js")
+    .then((mod) => {
+      if (typeof mod.mountAdminMailManager === "function") {
+        mod.mountAdminMailManager(mailMount, { db, getKeySecret });
+      }
+    })
+    .catch((err) => {
+      console.warn("Не удалось загрузить mail-addon.js:", err);
+    });
 
   loadItems();
 }
