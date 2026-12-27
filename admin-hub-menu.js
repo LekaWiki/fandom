@@ -308,9 +308,13 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         title.textContent = data.title || "(без названия)";
         const meta = document.createElement("div");
         meta.className = "post-meta";
-        meta.textContent = SECTION_LABELS[data.section] || data.section || "Файлы";
-        textWrap.append(title, meta);
-        left.appendChild(textWrap);
+        meta.textContent =
+          (SECTION_LABELS[data.section] || data.section || "Файлы") +
+          " • Создано: " +
+          formatAdminDateTime(data.createdAt) +
+          " • Изменено: " +
+          formatAdminDateTime(data.updatedAt);
+
 
         const btns = document.createElement("div");
         btns.className = "actions";
