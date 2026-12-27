@@ -17,7 +17,7 @@
             --c2-bg: #FFB037; --c2-text: #AA00FC; --c2-border: #00FF01;
             --c3-bg: #2D3F6D; --c3-text: #FD1111; --c3-border: #121A2D;
             --c4-bg: #E3E3E3; --c4-text: #191919; --c4-border: #A9A9A9;
-            --c5-bg: #D2DADC; --c5-text: #463737; --c5-border: #778169;
+            --cif (activeChannel5-bg: #D2DADC; --c5-text: #463737; --c5-border: #778169;
             --c6-bg: #465A65; --c6-text: #ffffff; --c6-border: #2B3F4A;
 
             --bg-page: #EFEFEF;
@@ -869,12 +869,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
         import { submitVisitorRequest, loadDynamicMenuItems } from "./requests-bridge.js";
-        
-        const dynamicItems = await loadDynamicMenuItems(db, activeChannel);
-        renderTopMenuSection(activeChannel, openPost, {
-            dynamicItems,
-            onSubmitRequest: (payload) => submitVisitorRequest(db, payload)
-        });
 
         const app = initializeApp({
             apiKey: "AIzaSyC6jPpX97XzZanf1WtWgk2GDPaVjBy0nVk",
@@ -1043,7 +1037,11 @@
             homeView.classList.add("hidden");
             channelView.classList.remove("hidden");
             if (isTopMenuSection(activeChannel)) {
-                renderTopMenuSection(activeChannel, openPost);
+                const dynamicItems = await loadDynamicMenuItems(db, activeChannel);
+                renderTopMenuSection(activeChannel, openPost, {
+                    dynamicItems,
+                    onSubmitRequest: (payload) => submitVisitorRequest(db, payload)
+                });
             } else {
                 attachChannelInfoButton(activeChannel, openPost);
             }
