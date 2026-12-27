@@ -360,3 +360,29 @@ if (initialPostId) {
     const target = allPosts.find((p) => p.id === initialPostId);
     if (target) openPost(target);
 }
+
+function getOrCreateStoriesBox() {
+  let box = document.getElementById("storiesPublicBox");
+  if (box) return box;
+  const host = activeChannel ? channelView : homeView;
+  if (!host) return null;
+  box = document.createElement("section");
+  box.id = "storiesPublicBox";
+  box.className = "stories-section hidden";
+  host.appendChild(box);
+  return box;
+}
+
+const storiesBox = getOrCreateStoriesBox();
+if (storiesBox) {
+  safeImport("./stories-addon.js").then((mod) => {
+    if (typeof mod.renderPublicStories === "function") {
+      mod.renderPublicStories({
+        db,
+        placement: activeChannel || "home",
+        container: storiesBox,
+        openPost
+      });
+    }
+  });
+}
