@@ -38,6 +38,25 @@ function isValidEmail(email) {
   return clean.length >= 5 && clean.length <= 140 && clean.includes("@") && clean.includes(".");
 }
 
+function buildGmailComposeUrl(to, subject, body) {
+  const params = new URLSearchParams({
+    view: "cm",
+    fs: "1",
+    to: String(to || "").trim(),
+    su: String(subject || "").trim(),
+    body: String(body || "")
+  });
+  return "https://mail.google.com/mail/?" + params.toString();
+}
+
+function buildMailtoUrl(to, subject, body) {
+  const params = new URLSearchParams({
+    subject: String(subject || "").trim(),
+    body: String(body || "")
+  });
+  return "mailto:" + encodeURIComponent(String(to || "").trim()) + "?" + params.toString();
+}
+
 export async function submitVisitorRequest(db, payload = {}) {
   if (!db) {
     throw new Error("База данных не подключена.");
@@ -89,8 +108,10 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
         <textarea id="mailBodyInput" rows="4" required maxlength="4000" placeholder="Напиши текст сообщения..."></textarea>
 
         <div class="actions">
-          <button type="submit" class="primary">Поставить в очередь отправки</button>
-          <button type="button" id="mailCancelBtn" class="secondary">Закрыть</button>
+          <button type="button" id="mailOpenGmailBtn" class="primary">Открыть в Gmail и отправить</button>
+          <button type="button" id="mailOpenAppBtn" class="secondary">Открыть в почтовом приложении</button>
+          <button type="submit" class="secondary">Сохранить в архив (mail)</button>
+          <button type="button" id="mailCancelBtn" class="danger">Закрыть</button>
         </div>
         <div id="adminMailStatus" class="status"></div>
       </form>
@@ -101,7 +122,7 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
       </div>
 
       <div style="margin-top:16px;">
-        <h3 style="margin:0 0 8px;">Очередь исходящих писем (коллекция mail)</h3>
+        <h3 style="margin:0 0 8px;">Сохранённые письма (коллекция mail)</h3>
         <div id="adminSentMailList"></div>
       </div>
     </div>
@@ -110,6 +131,8 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
   const form = container.querySelector("#adminMailForm");
   const toggleBtn = container.querySelector("#mailToggleFormBtn");
   const refreshBtn = container.querySelector("#mailRefreshBtn");
+  const openGmailBtn = container.querySelector("#mailOpenGmailBtn");
+  const openAppBtn = container.querySelector("#mailOpenAppBtn");
   const cancelBtn = container.querySelector("#mailCancelBtn");
   const toInput = container.querySelector("#mailToInput");
   const subjectInput = container.querySelector("#mailSubjectInput");
@@ -137,6 +160,29 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
     loadMailQueue();
   });
 
+  openGmailBtn.addEventListener("click", () => {
+    const to = toInput.value.trim();
+    const subject = subjectInput.value.trim();
+    const text = bodyInput.value.trim();
+    if (!isValidEmail(to)) {
+      setStatus("Укажи корректный email получателя.", true);
+      return;
+    }
+    window.open(buildGmailComposeUrl(to, subject, text), "_blank", "noopener,noreferrer");
+    setStatus("Открыто окно Gmail с заполненным письмом — нажми «Отправить» там.");
+  });
+
+  openAppBtn.addEventListener("click", () => {
+    const to = toInput.value.trim();
+    const subject = subjectInput.value.trim();
+    const text = bodyInput.value.trim();
+    if (!isValidEmail(to)) {
+      setStatus("Укажи корректный email получателя.", true);
+      return;
+    }
+    window.location.href = buildMailtoUrl(to, subject, text);
+  });
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const keySecret = typeof getKeySecret === "function" ? getKeySecret() : null;
@@ -155,7 +201,7 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
     }
 
     const safeHtml = escapeHtml(text).replace(/\n/g, "<br>");
-    setStatus("Добавляю письмо в коллекцию mail...");
+    setStatus("Сохраняю письмо в коллекцию mail...");
     try {
       await addDoc(collection(db, MAIL_COLLECTION), {
         to: [to],
@@ -170,7 +216,7 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
       });
       subjectInput.value = "";
       bodyInput.value = "";
-      setStatus("Письмо сохранено в очередь mail.");
+      setStatus("Письмо сохранено в архив mail.");
       await loadMailQueue();
     } catch (err) {
       setStatus("Ошибка Firestore: " + err.message, true);
@@ -252,7 +298,7 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
     try {
       const snap = await getDocs(collection(db, MAIL_COLLECTION));
       if (snap.empty) {
-        mailListEl.textContent = "Писем в очереди пока нет.";
+        mailListEl.textContent = "Сохранённых писем пока нет.";
         return;
       }
       mailListEl.innerHTML = "";
@@ -260,7 +306,6 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
         const data = docSnap.data() || {};
         const msg = data.message || {};
         const toText = Array.isArray(data.to) ? data.to.join(", ") : String(data.to || "—");
-        const state = (data.delivery && data.delivery.state) || "В очереди";
 
         const row = document.createElement("div");
         row.className = "post-item";
@@ -271,8 +316,25 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
         const meta = document.createElement("div");
         meta.className = "post-meta";
         meta.textContent =
-          `Кому: ${toText} • Статус: ${state} • Создано: ${formatAdminDateTime(data.createdAt)}`;
+          `Кому: ${toText} • Сохранено: ${formatAdminDateTime(data.createdAt)}`;
         textWrap.append(title, meta);
+
+        const btns = document.createElement("div");
+        btns.className = "actions";
+        btns.style.marginTop = "0";
+
+        const sendGmailBtn = document.createElement("button");
+        sendGmailBtn.type = "button";
+        sendGmailBtn.className = "primary";
+        sendGmailBtn.textContent = "Отправить в Gmail";
+        sendGmailBtn.addEventListener("click", () => {
+          const firstTo = Array.isArray(data.to) ? data.to[0] : data.to;
+          window.open(
+            buildGmailComposeUrl(firstTo, msg.subject || "", msg.text || ""),
+            "_blank",
+            "noopener,noreferrer"
+          );
+        });
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -288,7 +350,8 @@ export function mountAdminMailManager(container, { db, getKeySecret } = {}) {
           }
         });
 
-        row.append(textWrap, delBtn);
+        btns.append(sendGmailBtn, delBtn);
+        row.append(textWrap, btns);
         mailListEl.appendChild(row);
       });
     } catch (err) {
