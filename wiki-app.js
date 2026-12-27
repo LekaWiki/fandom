@@ -156,13 +156,37 @@ function buildPostCard(post, compactMode) {
     return card;
 }
 
+let homeSearch = "";
+let channelSearch = "";
+
+const homeSearchInput = document.getElementById("homeSearchInput");
+const channelSearchInput = document.getElementById("channelSearchInput");
+
+function stripHtml(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html || "";
+    return (tmp.textContent || tmp.innerText || "").toLowerCase();
+}
+
+function matchesSearch(post, queryText) {
+    const q = (queryText || "").trim().toLowerCase();
+    if (!q) return true;
+    const title = String(post.title || "").toLowerCase();
+    const body = stripHtml(post.content || post.html || "");
+    return title.includes(q) || body.includes(q);
+}
+
 function renderHomePosts() {
     homeGrid.innerHTML = "";
-    const filtered = allPosts.filter((p) => normalizeCategory(p.category) === homeCat);
+    const filtered = allPosts.filter(
+        (p) => normalizeCategory(p.category) === homeCat && matchesSearch(p, homeSearch)
+    );
     if (!filtered.length) {
         const empty = document.createElement("p");
         empty.className = "empty-note";
-        empty.textContent = "В этом разделе пока нет статей.";
+        empty.textContent = homeSearch.trim()
+            ? "По вашему запросу ничего не найдено."
+            : "В этом разделе пока нет статей.";
         homeGrid.appendChild(empty);
         return;
     }
@@ -173,7 +197,10 @@ function renderChannelPosts() {
     const chMeta = getChannelMeta(activeChannel);
     document.getElementById("channelHeading").textContent = "Посты про канал: " + chMeta.title;
     const filtered = allPosts.filter(
-        (p) => normalizeChannel(p.channel) === activeChannel && normalizeCategory(p.category) === channelCat
+        (p) =>
+            normalizeChannel(p.channel) === activeChannel &&
+            normalizeCategory(p.category) === channelCat &&
+            matchesSearch(p, channelSearch)
     );
     const totalPages = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
     if (currentPage > totalPages) currentPage = totalPages;
@@ -183,7 +210,9 @@ function renderChannelPosts() {
     if (!slice.length) {
         const empty = document.createElement("p");
         empty.className = "empty-note";
-        empty.textContent = "Постов в этой категории пока нет.";
+        empty.textContent = channelSearch.trim()
+            ? "По вашему запросу ничего не найдено."
+            : "Постов в этой категории пока нет.";
         channelGrid.appendChild(empty);
     } else {
         slice.forEach((post) => channelGrid.appendChild(buildPostCard(post, true)));
@@ -192,6 +221,21 @@ function renderChannelPosts() {
     document.getElementById("pageIndicator").textContent = "Страница " + currentPage + "/" + totalPages;
     document.getElementById("prevPageBtn").disabled = currentPage <= 1;
     document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+}
+
+homeSearchInput?.addEventListener("input", () => {
+    homeSearch = homeSearchInput.value;
+    renderHomePosts();
+});
+
+channelSearchInput?.addEventListener("input", () => {
+    channelSearch = channelSearchInput.value;
+    currentPage = 1;
+    renderChannelPosts();
+});
+
+if (isTopSection && channelSearchInput) {
+    channelSearchInput.closest(".search-row")?.classList.add("hidden");
 }
 
 document.querySelectorAll("[data-home-cat]").forEach((btn) => {
