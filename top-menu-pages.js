@@ -7,39 +7,11 @@ const TOP_MENU_TITLES = {
 };
 
 const STATIC_ITEMS = {
-  projects: [
-    {
-      id: "kittys-endless-world",
-      title: "KITTY'S ENDLESS WORLD*",
-      description:
-        "Это игра в роблокс разработанная с помощью Китти. Она встречалась на канале KITTY-роблокс.",
-      icon: "images/projects/kittys-endless-world.png",
-      detailsHtml:
-        "<p>Это игра в роблокс разработанная с помощью Китти. Она встречалась на канале KITTY-роблокс.</p>"
-    }
-  ],
+  projects: [],
   tips: [],
   socials: [],
   ads: [],
-  files: [
-    {
-      id: "gacha-jammerix",
-      title: "Gacha Jammerix",
-      description: "Мод Gacha live 2*, который добавляет много новых функций",
-      icon: "images/files/gacha-jammerix.png",
-      detailsHtml:
-        "<p>Мод Gacha live 2*, который добавляет много новых функций.</p>"
-    },
-    {
-      id: "texture-packs-zip",
-      title: "Архив с текстур паками",
-      description:
-        "Здесь находятся текстур паки, которые используются в видео на канале mickeymouseavi",
-      icon: "images/files/texture-packs.png",
-      detailsHtml:
-        "<p>Здесь находятся текстур паки, которые используются в видео на канале mickeymouseavi.</p>"
-    }
-  ]
+  files: []
 };
 
 export function isTopMenuSection(key) {
