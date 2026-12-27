@@ -278,6 +278,7 @@
         <button id="logoutBtn" class="secondary hidden" type="button">Выйти</button>
       </div>
       <div id="globalStatus" class="status"></div>
+      <div id="adminHubBox"></div>
     </div>
 
     <section id="loginStep" class="card">
@@ -353,8 +354,6 @@
             <button id="mainTextBtn" type="button" title="Подчёркнутый текст — главное в посте"><u>Ч: главное</u></button>
             <button type="button" data-cmd="removeFormat">Сброс</button>
           </div>
-          
-          <div id="adminHubBox"></div>
           
           <div class="toolbar-row">
             <button type="button" data-cmd="justifyLeft">Слева</button>
@@ -861,6 +860,14 @@
         postsStep.classList.remove("hidden");
         syncCanvasSize();
         loadPosts();
+        mountAdminActionHub(document.getElementById("adminHubBox"), {
+          db,
+          getKeySecret: () => currentKeySecret,
+          onOpenPostEditor: () => {
+            document.getElementById("titleInput").focus();
+          }
+        });
+
       } else {
         keyStep.classList.remove("hidden");
         editorStep.classList.add("hidden");
