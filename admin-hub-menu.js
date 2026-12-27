@@ -4,6 +4,8 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  setDoc,
+  getDoc,
   getDocs,
   serverTimestamp
 } from "https://gstatic.com";
