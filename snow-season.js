@@ -46,10 +46,10 @@
   `;
   document.head.appendChild(style);
 
-  const DEFAULT_LOGO = "images/logo.png";
-  const SNOW_LOGO = "images/logo_snow.png";
-  const DEFAULT_HILLS = 'url("images/header_bg.png")';
-  const SNOW_HILLS = 'url("images/header_bg_snow.png")';
+  const DEFAULT_LOGO = new URL("images/logo.png", document.baseURI).href;
+  const SNOW_LOGO = new URL("images/logo_snow.png", document.baseURI).href;
+  const DEFAULT_HILLS = new URL("images/header_bg.png", document.baseURI).href;
+  const SNOW_HILLS = new URL("images/header_bg_snow.png", document.baseURI).href;
 
   function preloadOptional(url, onOk) {
     const probe = new Image();
@@ -65,7 +65,7 @@
 
     if (!isSnowOn) {
       if (logoImg) logoImg.src = DEFAULT_LOGO;
-      if (hillsEl) hillsEl.style.backgroundImage = DEFAULT_HILLS;
+      if (hillsEl) hillsEl.style.setProperty("background-image", `url("${DEFAULT_HILLS}")`, "important");
       return;
     }
 
@@ -79,7 +79,7 @@
     if (hillsEl) {
       preloadOptional(SNOW_HILLS, () => {
         if (document.getElementById("heroSnowLayer")) {
-          hillsEl.style.backgroundImage = SNOW_HILLS;
+          hillsEl.style.setProperty("background-image", `url("${SNOW_HILLS}")`, "important");
         }
       });
     }
