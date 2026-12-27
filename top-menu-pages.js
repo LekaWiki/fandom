@@ -20,6 +20,18 @@ export function isTopMenuSection(key) {
   return Object.prototype.hasOwnProperty.call(TOP_MENU_TITLES, key);
 }
 
+function formatPublicDate(value) {
+  if (!value) return "";
+  const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("ru-RU", {
+    timeZone: "Asia/Yekaterinburg",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  });
+}
+
 function hasMeaningfulContent(item) {
   if (!item || typeof item !== "object") return false;
   if (item.hidden === true || item.empty === true) return false;
@@ -36,11 +48,11 @@ function resolvePngIcon(item) {
   if (!raw) return "";
   if (
     raw.startsWith("data:image/png") ||
+    raw.startsWith("data:image/gif") ||
     raw.startsWith("https://") ||
     raw.startsWith("http://") ||
     raw.startsWith("images/") ||
     raw.startsWith("./") ||
-    raw.startsWith("data:image/gif") ||
     raw.startsWith("/")
   ) {
     return raw;
@@ -72,14 +84,6 @@ function buildMenuCard(item, openPost) {
   const card = document.createElement("article");
   card.className = "channel-card tm-card";
 
-  const createdText = formatPublicDate(item.createdAt);
-  if (createdText) {
-    const dateEl = document.createElement("div");
-    dateEl.className = "card-date";
-    dateEl.textContent = "Создано: " + createdText;
-    card.appendChild(dateEl);
-  }
-
   const iconNode = createIconNode(item);
   if (iconNode) {
     card.appendChild(iconNode);
@@ -98,25 +102,32 @@ function buildMenuCard(item, openPost) {
     card.appendChild(desc);
   }
 
+  const createdText = formatPublicDate(item.createdAt);
+  if (createdText) {
+    const dateEl = document.createElement("div");
+    dateEl.className = "card-date";
+    dateEl.textContent = "Создано: " + createdText;
+    card.appendChild(dateEl);
+  }
+
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "tm-details-btn";
   btn.textContent = "Узнать подробности";
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
+    const extraLink = String(item.downloadUrl || item.url || item.fileUrl || "").trim();
+    const linkHtml = extraLink
+      ? `<p style="margin-top:12px;"><a class="ext-link" href="${extraLink.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">Открыть / скачать</a></p>`
+      : "";
     const spTitle = String(item.spoilerTitle || "").trim();
     const spBody = String(item.spoilerBody || "").trim();
     const safeSpTitle = spTitle.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const safeSpBody = spBody.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const spoilerHtml =
       spTitle && spBody
-      ? `<details class="wiki-spoiler"><summary>${safeSpTitle}</summary><div class="wiki-spoiler-body">${safeSpBody}</div></details>`
-      : "";
-
-    const extraLink = String(item.downloadUrl || item.url || item.fileUrl || "").trim();
-    const linkHtml = extraLink
-      ? `<p style="margin-top:12px;"><a class="ext-link" href="${extraLink.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">Открыть / скачать</a></p>`
-      : "";
+        ? `<details class="wiki-spoiler"><summary>${safeSpTitle}</summary><div class="wiki-spoiler-body">${safeSpBody}</div></details>`
+        : "";
     const bodyHtml =
       item.content ||
       item.html ||
@@ -126,7 +137,8 @@ function buildMenuCard(item, openPost) {
     if (typeof openPost === "function") {
       openPost({
         title: item.title,
-        content: bodyHtml + linkHtml
+        createdAt: item.createdAt,
+        content: bodyHtml + spoilerHtml + linkHtml
       });
     }
   });
