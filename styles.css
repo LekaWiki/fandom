@@ -722,3 +722,46 @@ a {
     display: block;
     margin: 10px 0;
 }
+
+.card-date,
+.post-created-date {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+
+.post-created-date {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.hero-snow {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+    animation-name: hero-snow-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes hero-snow-fall {
+    0% {
+        transform: translateY(-10px) translateX(0);
+    }
+    50% {
+        transform: translateY(150px) translateX(12px);
+    }
+    100% {
+        transform: translateY(310px) translateX(-8px);
+    }
+}
