@@ -1,11 +1,12 @@
 import {
   collection,
   addDoc,
+  updateDoc,
   deleteDoc,
   doc,
   getDocs,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+} from "https://gstatic.com";
 
 const MENU_COLLECTION = "menuItems";
 
@@ -74,7 +75,7 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       </div>
 
       <form id="hubMenuItemForm" class="hidden" style="padding:14px;border:1px solid var(--border);border-radius:12px;background:#f8fafc;">
-        <h2 style="margin-top:0;">Карточка раздела верхнего меню</h2>
+        <h2 id="hubFormHeading" style="margin-top:0;">Карточка раздела верхнего меню</h2>
 
         <label for="hubSectionSelect">Раздел</label>
         <select id="hubSectionSelect">
@@ -86,7 +87,7 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         </select>
 
         <label for="hubTitleInput">Название файла или карточки</label>
-        <input id="hubTitleInput" type="text" required placeholder="Например: Gacha Jammerix">
+        <input id="hubTitleInput" type="text" required placeholder="Например: Мой архив">
 
         <label for="hubDescInput">Короткое описание</label>
         <textarea id="hubDescInput" rows="2" placeholder="Что это за файл или проект"></textarea>
@@ -106,7 +107,8 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         </div>
 
         <div class="actions">
-          <button type="submit" class="primary">Сохранить карточку</button>
+          <button type="submit" id="hubSubmitBtn" class="primary">Сохранить карточку</button>
+          <button type="button" id="hubCancelEditBtn" class="secondary hidden">Отменить</button>
         </div>
         <div id="hubMenuStatus" class="status"></div>
       </form>
@@ -116,6 +118,9 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
   `;
 
   const form = container.querySelector("#hubMenuItemForm");
+  const formHeading = container.querySelector("#hubFormHeading");
+  const submitBtn = container.querySelector("#hubSubmitBtn");
+  const cancelEditBtn = container.querySelector("#hubCancelEditBtn");
   const sectionSelect = container.querySelector("#hubSectionSelect");
   const titleInput = container.querySelector("#hubTitleInput");
   const descInput = container.querySelector("#hubDescInput");
@@ -128,6 +133,7 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
   const statusEl = container.querySelector("#hubMenuStatus");
   const listEl = container.querySelector("#hubMenuItemsList");
 
+  let editingItemId = null;
   let uploadedPngDataUrl = "";
 
   function setStatus(text, isErr = false) {
@@ -146,15 +152,68 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
     }
   }
 
+  function resetForm() {
+    editingItemId = null;
+    formHeading.textContent = "Карточка раздела верхнего меню";
+    submitBtn.textContent = "Сохранить карточку";
+    cancelEditBtn.classList.add("hidden");
+    sectionSelect.value = "files";
+    titleInput.value = "";
+    descInput.value = "";
+    urlInput.value = "";
+    uploadedPngDataUrl = "";
+    iconFileInput.value = "";
+    iconUrlInput.value = "";
+    updatePreview();
+  }
+
+  function startEditing(id, data) {
+    editingItemId = id;
+    formHeading.textContent = "Редактирование карточки";
+    submitBtn.textContent = "Сохранить изменения";
+    cancelEditBtn.classList.remove("hidden");
+    form.classList.remove("hidden");
+
+    sectionSelect.value = SECTION_LABELS[data.section] ? data.section : "files";
+    titleInput.value = data.title || "";
+    descInput.value = data.description || data.desc || "";
+    urlInput.value = data.downloadUrl || data.url || data.fileUrl || "";
+
+    const existingIcon = String(data.icon || data.pngIcon || data.iconUrl || "").trim();
+    iconFileInput.value = "";
+    if (existingIcon.startsWith("data:image/png")) {
+      uploadedPngDataUrl = existingIcon;
+      iconUrlInput.value = "";
+    } else {
+      uploadedPngDataUrl = "";
+      iconUrlInput.value = existingIcon;
+    }
+
+    updatePreview();
+    setStatus("");
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   container.querySelector("#hubFocusPostBtn").addEventListener("click", () => {
     if (typeof onOpenPostEditor === "function") onOpenPostEditor();
   });
 
   container.querySelector("#hubToggleFileFormBtn").addEventListener("click", () => {
+    if (editingItemId) {
+      resetForm();
+      form.classList.remove("hidden");
+      setStatus("");
+      return;
+    }
     form.classList.toggle("hidden");
     if (!form.classList.contains("hidden")) {
       loadItems();
     }
+  });
+
+  cancelEditBtn.addEventListener("click", () => {
+    resetForm();
+    setStatus("");
   });
 
   iconFileInput.addEventListener("change", async () => {
@@ -232,6 +291,16 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         textWrap.append(title, meta);
         left.appendChild(textWrap);
 
+        const btns = document.createElement("div");
+        btns.className = "actions";
+        btns.style.marginTop = "0";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "secondary";
+        editBtn.textContent = "Изменить";
+        editBtn.addEventListener("click", () => startEditing(docSnap.id, data));
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "danger";
@@ -240,13 +309,17 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
           if (!confirm("Удалить эту карточку?")) return;
           try {
             await deleteDoc(doc(db, MENU_COLLECTION, docSnap.id));
+            if (editingItemId === docSnap.id) {
+              resetForm();
+            }
             await loadItems();
           } catch (err) {
             setStatus("Ошибка удаления: " + err.message, true);
           }
         });
 
-        row.append(left, delBtn);
+        btns.append(editBtn, delBtn);
+        row.append(left, btns);
         listEl.appendChild(row);
       });
     } catch (err) {
@@ -277,27 +350,28 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
       return;
     }
 
-    setStatus("Сохраняю карточку...");
+    const payload = {
+      section: sectionSelect.value,
+      title,
+      description,
+      downloadUrl,
+      icon: iconValue,
+      pngIcon: iconValue,
+      keyProof: keySecret,
+      updatedAt: serverTimestamp()
+    };
+
+    const wasEditing = Boolean(editingItemId);
+    setStatus(wasEditing ? "Обновляю карточку..." : "Сохраняю карточку...");
     try {
-      await addDoc(collection(db, MENU_COLLECTION), {
-        section: sectionSelect.value,
-        title,
-        description,
-        downloadUrl,
-        icon: iconValue,
-        pngIcon: iconValue,
-        keyProof: keySecret,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      titleInput.value = "";
-      descInput.value = "";
-      urlInput.value = "";
-      uploadedPngDataUrl = "";
-      iconFileInput.value = "";
-      iconUrlInput.value = "";
-      updatePreview();
-      setStatus("Карточка сохранена.");
+      if (wasEditing) {
+        await updateDoc(doc(db, MENU_COLLECTION, editingItemId), payload);
+      } else {
+        payload.createdAt = serverTimestamp();
+        await addDoc(collection(db, MENU_COLLECTION), payload);
+      }
+      resetForm();
+      setStatus(wasEditing ? "Карточка обновлена." : "Карточка сохранена.");
       await loadItems();
     } catch (err) {
       setStatus("Ошибка Firestore: " + err.message, true);
@@ -306,3 +380,4 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
 
   loadItems();
 }
+
