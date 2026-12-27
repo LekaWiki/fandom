@@ -284,3 +284,17 @@ async function loadPosts() {
     postsList.textContent = "Не удалось загрузить список: " + err.message;
   }
 }
+
+function formatAdminDateTime(value) {
+    if (!value) return "—";
+    const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleString("ru-RU", {
+        timeZone: "Asia/Yekaterinburg",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
