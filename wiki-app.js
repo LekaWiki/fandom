@@ -99,6 +99,12 @@ function getChannelMeta(chKey) {
 
 function openPost(post) {
     modalTitle.textContent = post.title || "Без названия";
+    const createdText = formatPublicDate(post.createdAt);
+    const createdHtml = createdText
+        ? `<p class="post-created-date">Создано: ${createdText}</p>`
+        : "";
+    modalBody.innerHTML = createdHtml + (post.content || post.html || "");
+
     modalBody.innerHTML = post.content || post.html || "";
     const bg = (post.postStyle && post.postStyle.backgroundColor) || "";
     const br = (post.postStyle && post.postStyle.border) || "";
@@ -151,6 +157,14 @@ function buildPostCard(post, compactMode) {
     badge.style.backgroundColor = chMeta.bg;
     badge.style.color = chMeta.color;
     card.appendChild(badge);
+
+    const createdText = formatPublicDate(post.createdAt);
+    if (createdText) {
+        const dateEl = document.createElement("div");
+        dateEl.className = "card-date";
+        dateEl.textContent = "Создано: " + createdText;
+        card.appendChild(dateEl);
+    }
 
     card.onclick = () => openPost(post);
     return card;
