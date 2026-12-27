@@ -175,6 +175,17 @@ function matchesSearch(post, queryText) {
     const body = stripHtml(post.content || post.html || "");
     return title.includes(q) || body.includes(q);
 }
+function formatPublicDate(value) {
+    if (!value) return "";
+    const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleDateString("ru-RU", {
+        timeZone: "Asia/Yekaterinburg",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+    });
+}
 
 function renderHomePosts() {
     homeGrid.innerHTML = "";
