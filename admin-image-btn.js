@@ -1,5 +1,5 @@
 (function () {
-  Если (document.getElementById("insertImageBtn")) возвращается;
+  if (document.getElementById("insertImageBtn")) return;
 
   const anchorBtn =
     document.getElementById("gifBtn") ||
@@ -11,7 +11,7 @@
   const imgBtn = document.createElement("button");
   imgBtn.id = "insertImageBtn";
   imgBtn.type = "button";
-  imgBtn.textContent = "Тайнка";
+  imgBtn.textContent = "Картинка";
 
   const fileInput = document.createElement("input");
   fileInput.id = "insertImageFileInput";
@@ -30,6 +30,22 @@
     );
   }
 
+  function applyImageAlign(img, align) {
+    if (!img) return;
+    img.style.display = "block";
+    img.dataset.align = align;
+    if (align === "left") {
+      img.style.marginLeft = "0";
+      img.style.marginRight = "auto";
+    } else if (align === "center") {
+      img.style.marginLeft = "auto";
+      img.style.marginRight = "auto";
+    } else if (align === "right") {
+      img.style.marginLeft = "auto";
+      img.style.marginRight = "0";
+    }
+  }
+
   function insertImgElement(src, altText) {
     const editor = getEditor();
     if (!editor || !src) return;
@@ -37,14 +53,15 @@
 
     const img = document.createElement("img");
     img.src = src;
-    img.alt = altText || «Изображение»;
+    img.alt = altText || "Изображение";
     img.loading = "lazy";
     img.style.maxWidth = "100%";
     img.style.width = "320px";
     img.style.height = "auto";
-    img.style.display = "block";
-    img.style.margin = "10px 0";
+    img.style.marginTop = "10px";
+    img.style.marginBottom = "10px";
     img.style.borderRadius = "10px";
+    applyImageAlign(img, "left");
 
     const spacer = document.createElement("p");
     spacer.appendChild(document.createElement("br"));
@@ -72,23 +89,23 @@
       const lower = file.name.toLowerCase();
       const isGif = file.type === "image/gif" || lower.endsWith(".gif");
 
-      если (isGif) {
+      if (isGif) {
         if (file.size > 650 * 1024) {
-          ignore(new Error("GIF больше 650 КБ — вставьте его по ссылке или из папки images/."));
+          reject(new Error("GIF больше 650 КБ — вставь его по ссылке или из папки images/."));
           return;
         }
         const reader = new FileReader();
-        reader.onerror = () => ignore(new Error("Не удалось прочитать GIF."));
+        reader.onerror = () => reject(new Error("Не удалось прочитать GIF."));
         reader.onload = () => resolve(String(reader.result || ""));
         reader.readAsDataURL(file);
         return;
       }
 
       const reader = new FileReader();
-      reader.onerror = () => ignore(new Error("Не удалось записать картинку."));
+      reader.onerror = () => reject(new Error("Не удалось прочитать картинку."));
       reader.onload = () => {
         const probe = new Image();
-        Probe.onerror = () => ignore(new Error("Файл не является корректной картинкой."));
+        probe.onerror = () => reject(new Error("Файл не является корректной картинкой."));
         probe.onload = () => {
           const maxSide = 960;
           const scale = Math.min(1, maxSide / Math.max(probe.width || 1, probe.height || 1));
@@ -133,9 +150,9 @@
     }
     .img-resize-dot {
       position: absolute;
-      ширина: 14px;
-      высота: 14 пикселей;
-      фон: #1565c0;
+      width: 14px;
+      height: 14px;
+      background: #1565c0;
       border: 2px solid #ffffff;
       border-radius: 50%;
       box-sizing: border-box;
@@ -146,11 +163,11 @@
     }
     .img-resize-badge {
       position: absolute;
-      слева: 50%;
-      top: -28px;
+      left: 50%;
+      top: -54px;
       transform: translateX(-50%);
-      фон: #212121;
-      цвет: #ffffff;
+      background: #212121;
+      color: #ffffff;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 7px;
@@ -160,33 +177,61 @@
     }
     .img-resize-rotate-stem {
       position: absolute;
-      слева: 50%;
+      left: 50%;
       top: -24px;
-      ширина: 2px;
-      высота: 24 пикселя;
-      фон: #1e88e5;
+      width: 2px;
+      height: 24px;
+      background: #1e88e5;
       transform: translateX(-50%);
       pointer-events: none;
     }
     .img-resize-rotate-dot {
       position: absolute;
-      слева: 50%;
+      left: 50%;
       top: -26px;
-      ширина: 22px;
-      высота: 22px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      фон: #111111;
+      background: #111111;
       border: 2px solid #ffffff;
-      цвет: #ffffff;
+      color: #ffffff;
       font-size: 13px;
       line-height: 18px;
       text-align: center;
       transform: translate(-50%, -50%);
       pointer-events: auto;
       touch-action: none;
-      курсор: grab;
+      cursor: grab;
       user-select: none;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+    .img-resize-actions {
+      position: fixed;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: #1c241f;
+      padding: 4px;
+      border-radius: 9px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+      z-index: 10000;
+    }
+    .img-resize-action-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .img-resize-action-btn.is-active {
+      background: #1e88e5;
+    }
+    .img-resize-action-btn.is-delete {
+      background: #d92d20;
     }
   `;
   document.head.appendChild(style);
@@ -200,7 +245,7 @@
 
   const rotateDot = document.createElement("div");
   rotateDot.className = "img-resize-rotate-dot";
-  RotateDot.title = "Повернуть картинку";
+  rotateDot.title = "Повернуть картинку";
   rotateDot.textContent = "↻";
   overlay.appendChild(rotateDot);
 
@@ -208,6 +253,44 @@
   sizeBadge.className = "img-resize-badge";
   sizeBadge.style.display = "none";
   overlay.appendChild(sizeBadge);
+
+  const actionBar = document.createElement("div");
+  actionBar.className = "img-resize-actions";
+
+  const alignButtons = [
+    { key: "left", label: "Слева" },
+    { key: "center", label: "Центр" },
+    { key: "right", label: "Справа" }
+  ].map((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "img-resize-action-btn";
+    btn.textContent = item.label;
+    btn.dataset.align = item.key;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!activeImg) return;
+      applyImageAlign(activeImg, item.key);
+      updateOverlay();
+    });
+    actionBar.appendChild(btn);
+    return btn;
+  });
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "img-resize-action-btn is-delete";
+  deleteBtn.textContent = "Удалить";
+  deleteBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!activeImg) return;
+    const toRemove = activeImg;
+    clearSelection();
+    toRemove.remove();
+  });
+  actionBar.appendChild(deleteBtn);
 
   const HANDLES = [
     { id: "nw", left: "0%", top: "0%", cursor: "nwse-resize" },
@@ -231,12 +314,14 @@
   function updateOverlay() {
     if (!activeImg || !document.body.contains(activeImg)) {
       overlay.style.display = "none";
+      actionBar.style.display = "none";
       activeImg = null;
       return;
     }
     const rect = activeImg.getBoundingClientRect();
     if (rect.width < 4 || rect.height < 4) {
       overlay.style.display = "none";
+      actionBar.style.display = "none";
       return;
     }
     const deg = getRotation(activeImg);
@@ -251,6 +336,20 @@
     overlay.style.width = w + "px";
     overlay.style.height = h + "px";
     overlay.style.transform = deg ? `rotate(${deg}deg)` : "none";
+
+    const curAlign = activeImg.dataset.align || "left";
+    alignButtons.forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.align === curAlign);
+    });
+
+    actionBar.style.display = "flex";
+    const barW = actionBar.offsetWidth || 230;
+    const barLeft = Math.min(window.innerWidth - barW - 8, Math.max(8, cx - barW / 2));
+    const preferBelow = rect.bottom + 12;
+    const barTop =
+      preferBelow + 42 <= window.innerHeight ? preferBelow : Math.max(8, rect.top - 78);
+    actionBar.style.left = barLeft + "px";
+    actionBar.style.top = barTop + "px";
   }
 
   function selectImage(img) {
@@ -263,6 +362,7 @@
     dragState = null;
     sizeBadge.style.display = "none";
     overlay.style.display = "none";
+    actionBar.style.display = "none";
   }
 
   HANDLES.forEach((h) => {
@@ -273,7 +373,7 @@
     dot.style.cursor = h.cursor;
 
     dot.addEventListener("pointerdown", (e) => {
-      если (!activeImg) return;
+      if (!activeImg) return;
       e.preventDefault();
       e.stopPropagation();
       dot.setPointerCapture(e.pointerId);
@@ -285,7 +385,7 @@
       const maxW = editor ? Math.max(120, editor.clientWidth - 16) : 900;
 
       dragState = {
-        режим: "изменение размера",
+        mode: "resize",
         handle: h.id,
         pointerId: e.pointerId,
         target: dot,
@@ -294,7 +394,7 @@
         startW,
         startH,
         maxW,
-        аспект: startW / Math.max(1, startH)
+        aspect: startW / Math.max(1, startH)
       };
 
       sizeBadge.textContent = `${Math.round(startW)} × ${Math.round(startH)} px`;
@@ -305,7 +405,7 @@
   });
 
   rotateDot.addEventListener("pointerdown", (e) => {
-    если (!activeImg) return;
+    if (!activeImg) return;
     e.preventDefault();
     e.stopPropagation();
     rotateDot.setPointerCapture(e.pointerId);
@@ -316,7 +416,7 @@
     const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
 
     dragState = {
-      режим: "поворот",
+      mode: "rotate",
       pointerId: e.pointerId,
       target: rotateDot,
       cx,
@@ -351,12 +451,12 @@
     let nextW = dragState.startW;
     let nextH = dragState.startH;
 
-    если (isCorner) {
+    if (isCorner) {
       const signX = id.includes("w") ? -1 : 1;
       const signY = id.includes("n") ? -1 : 1;
       const deltaW = dx * signX;
-      const deltaH = dy *signY * dragState.aspect;
-      выбрана константа = Math.abs(deltaW) >= Math.abs(deltaH) ? дельтаW : дельтаH;
+      const deltaH = dy * signY * dragState.aspect;
+      const chosen = Math.abs(deltaW) >= Math.abs(deltaH) ? deltaW : deltaH;
       nextW = Math.min(dragState.maxW, Math.max(40, dragState.startW + chosen));
       nextH = Math.max(40, nextW / dragState.aspect);
       activeImg.style.width = Math.round(nextW) + "px";
@@ -367,8 +467,8 @@
       activeImg.style.width = Math.round(nextW) + "px";
       activeImg.style.height = Math.round(dragState.startH) + "px";
     } else if (id === "n" || id === "s") {
-      constsignY = id === "n"? -1 : 1;
-      nextH = Math.max(40, dragState.startH + dy *signY);
+      const signY = id === "n" ? -1 : 1;
+      nextH = Math.max(40, dragState.startH + dy * signY);
       activeImg.style.width = Math.round(dragState.startW) + "px";
       activeImg.style.height = Math.round(nextH) + "px";
     }
@@ -379,23 +479,24 @@
   });
 
   window.addEventListener("pointerup", () => {
-    Если (!dragState) вернуть;
+    if (!dragState) return;
     dragState = null;
     sizeBadge.style.display = "none";
     updateOverlay();
   });
 
   document.body.appendChild(overlay);
+  document.body.appendChild(actionBar);
 
   document.addEventListener("click", (e) => {
     const editor = getEditor();
-    если (!editor) вернуть;
+    if (!editor) return;
     const target = e.target;
     if (target && target.tagName === "IMG" && editor.contains(target)) {
       selectImage(target);
       return;
     }
-    if (target && overlay.contains(target)) return;
+    if (target && (overlay.contains(target) || actionBar.contains(target))) return;
     clearSelection();
   });
 
@@ -403,24 +504,24 @@
   window.addEventListener("resize", updateOverlay);
 
   imgBtn.addEventListener("click", () => {
-    const fromDevice = Confirm("Выбрать картинку с устройства?\n\nОК — загрузить файл\nОтмена — вставить ссылку или путь images/...");
-    если (fromDevice) {
+    const fromDevice = confirm("Выбрать картинку с устройства?\n\nОК — загрузить файл\nОтмена — вставить ссылку или путь images/...");
+    if (fromDevice) {
       fileInput.click();
       return;
     }
     const url = (prompt("Ссылка на картинку (https://... или images/...):") || "").trim();
-    Если (!url) вернуть;
+    if (!url) return;
     if (!isValidImageUrl(url)) {
-      alert("Укажите корректную ссылку https://... или путь images/...");
+      alert("Укажи корректную ссылку https://... или путь images/...");
       return;
     }
-    insertImgElement(url, "И питание");
+    insertImgElement(url, "Изображение");
   });
 
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files && fileInput.files[0];
     fileInput.value = "";
-    если (!файл) вернуть;
+    if (!file) return;
     try {
       const dataUrl = await readImageFile(file);
       insertImgElement(dataUrl, file.name);
