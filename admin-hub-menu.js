@@ -72,6 +72,7 @@ function isValidPngSource(value) {
     clean.startsWith("https://") ||
     clean.startsWith("http://") ||
     clean.startsWith("images/") ||
+    clean.startsWith("data:image/gif") ||
     clean.startsWith("./") ||
     clean.startsWith("/")
   );
@@ -109,7 +110,7 @@ export function mountAdminActionHub(container, { db, getKeySecret, onOpenPostEdi
         <input id="hubUrlInput" type="text" placeholder="https://...">
 
         <label for="hubIconFileInput">PNG-иконка с устройства (автоматически сжимается до 192×192)</label>
-        <input id="hubIconFileInput" type="file" accept="image/png,.png">
+        <input id="hubIconFileInput" type="file" accept="image/png,image/gif,.png,.gif">
 
         <label for="hubIconUrlInput">Или путь / HTTPS-ссылка на PNG-иконку</label>
         <input id="hubIconUrlInput" type="text" placeholder="images/files/my-icon.png или https://...">
