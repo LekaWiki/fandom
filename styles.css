@@ -491,42 +491,51 @@ a {
     inset: 0;
     background: rgba(0, 0, 0, 0.6);
     z-index: 200;
-    padding: 20px;
+    padding: 12px;
     overflow-y: auto;
 }
 
 .post-modal-dialog {
-    max-width: 780px;
-    margin: 30px auto;
+    width: min(96vw, 1140px);
+    max-width: 1140px;
+    height: 88vh;
+    max-height: 92dvh;
+    margin: 2vh auto;
     background: var(--bg-card);
     color: var(--text-dark);
     border: 1px solid var(--border-color);
     border-radius: 20px;
-    padding: 24px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
 }
 
 .modal-close-btn {
-    float: right;
+    align-self: flex-end;
     background: var(--green-soft);
     color: var(--green-dark);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 6px 12px;
+    padding: 6px 14px;
     cursor: pointer;
+    margin-bottom: -32px;
+    position: relative;
+    z-index: 3;
 }
 
 .modal-title {
     color: var(--green-dark);
-    margin-bottom: 16px;
-    padding-right: 90px;
+    margin-bottom: 14px;
+    padding-right: 100px;
 }
 
 .post-stage {
     position: relative;
-    min-height: 240px;
+    flex: 1 1 auto;
+    min-height: 0;
     border-radius: 14px;
-    padding: 18px;
-    overflow-x: auto;
+    padding: 20px;
+    overflow: auto;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
 }
@@ -544,6 +553,32 @@ a {
 .post-stage-content {
     position: relative;
     z-index: 1;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+@media (max-width: 768px) {
+    .post-modal {
+        padding: 6px;
+    }
+
+    .post-modal-dialog {
+        width: 97vw;
+        max-width: 97vw;
+        height: 92dvh;
+        max-height: 92dvh;
+        margin: 1dvh auto;
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .post-stage {
+        padding: 14px;
+    }
+
+    .post-stage-content {
+        font-size: 0.95rem;
+    }
 }
 
 .post-stage a.post-link {
