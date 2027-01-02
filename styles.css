@@ -830,4 +830,10 @@ a {
   .stories-strip {
     grid-template-columns: 1fr;
   }
+    /* Все плашки каналов на карточках постов — зелёные, как у Микки */
+    #wikiPostsGrid .card-owner,
+    #channelPostsGrid .card-owner {
+        background-color: var(--green-soft) !important;
+        color: var(--green-dark) !important;
+    }
 }
