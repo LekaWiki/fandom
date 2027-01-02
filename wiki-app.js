@@ -190,8 +190,8 @@ function buildPostCard(post, compactMode) {
     const badge = document.createElement("span");
     badge.className = "card-owner";
     badge.textContent = chMeta.tag;
-    badge.style.backgroundColor = chMeta.bg;
-    badge.style.color = chMeta.color;
+    badge.style.backgroundColor = "var(--green-soft)";
+    badge.style.color = "var(--green-dark)";
     card.appendChild(badge);
 
     const createdText = formatPublicDate(post.createdAt);
