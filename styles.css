@@ -176,11 +176,11 @@ a {
 .hero {
     position: relative;
     overflow: hidden;
-    min-height: 290px;
+    min-height: clamp(290px, 34vw, 460px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 28px 20px 100px;
+    padding: 20px 20px clamp(130px, 16vw, 220px);
     text-align: center;
     border-bottom: 1px solid var(--border-color);
 }
@@ -225,14 +225,14 @@ a {
     background-image: url("images/header_bg.png");
     background-repeat: no-repeat;
     background-position: center bottom;
-    background-size: 100% auto;
+    background-size: cover;
     transition: filter 1.5s ease;
 }
 
 .main-logo-img {
     position: relative;
     z-index: 4;
-    max-width: min(800px, 95vw);
+    max-width: min(620px, 78vw);
     height: auto;
     display: block;
     margin: 0 auto;
